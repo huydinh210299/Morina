@@ -155,7 +155,7 @@ const DEFAULT_PRODUCTS = [
   ...buildProducts("Q", "Q", Array(38).fill(0)),
   ...buildProducts("Q", "Q", Array(31).fill(0), undefined, 47),
   ...buildProducts("AD", "AD", [140, 150, 135, 135, 135], [110, 130, 100, 100, 100], 68),
-  ...buildProducts("AD", "AD", [180, 140, 135, 120, 115, 170], [145, 115, 110, 95, 90, 140], 73)
+  ...buildProducts("AD", "AD", [180, 145, 135, 120, 120, 170], [145, 120, 110, 95, 95, 140], 73)
 ];
 
 const sizeByProductCode = getSizeByProductCode();
