@@ -14,6 +14,7 @@ const DEFAULT_CATEGORIES = [
   { code: "M", description: "Mũ" },
   { code: "N", description: "Nón" },
   { code: "Q", description: "Quần" },
+  { code: "SX", description: "Sườn xám" },
   { code: "T", description: "Túi" },
   { code: "VD", description: "Váy dài" },
   { code: "VN", description: "Váy ngắn" },
