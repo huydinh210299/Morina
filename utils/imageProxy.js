@@ -25,8 +25,10 @@ const getCachedImageUrl = (imageUrl = "") => {
 
     const requestedSize = sourceUrl.searchParams.get("sz") || "w1000";
     const size = IMAGE_SIZE_PATTERN.test(requestedSize) ? requestedSize : "w1000";
+    const version = sourceUrl.searchParams.get("v") || "";
+    const versionQuery = /^[A-Za-z0-9_-]{1,64}$/.test(version) ? `&v=${version}` : "";
 
-    return `${IMAGE_PROXY_ORIGIN}/img/${fileId}?sz=${size}`;
+    return `${IMAGE_PROXY_ORIGIN}/img/${fileId}?sz=${size}${versionQuery}`;
   } catch {
     return imageUrl;
   }

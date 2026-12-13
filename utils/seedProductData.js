@@ -72,7 +72,8 @@ const getDirectImageUrl = (row) => {
   const fileId = getDriveFileId(row);
 
   if (fileId) {
-    return `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
+    const version = (row["Direct Image Link"] || "").match(/[?&]v=([A-Za-z0-9_-]{1,64})(?:&|$)/)?.[1];
+    return `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000${version ? `&v=${version}` : ""}`;
   }
 
   return row["Direct Image Link"] || "";
