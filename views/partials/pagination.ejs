@@ -1,0 +1,38 @@
+<%
+  const pageNumber = pageData.currentPage ?? pageData.page ?? 1;
+  const pageCount = pageData.totalPages || 1;
+  const jumpUrl = allowJump ? pageUrl(pageNumber).split("?") : [];
+%>
+<nav aria-label="Phân trang <%= itemLabel %>" class="flex flex-col gap-3 rounded-3xl bg-white px-6 py-4 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between">
+  <div>
+    <% if (pageData.pageSize) { %>
+      <p>Hiển thị <%= pageData.totalItems ? (pageNumber - 1) * pageData.pageSize + 1 : 0 %>-<%= Math.min(pageNumber * pageData.pageSize, pageData.totalItems) %> / <%= pageData.totalItems %> <%= itemLabel %></p>
+    <% } else { %>
+      <p>Tổng <%= pageData.totalItems || 0 %> <%= itemLabel %></p>
+    <% } %>
+    <p>Trang <%= pageNumber %>/<%= pageCount %></p>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <% if (pageNumber > 1) { %>
+      <a href="<%= pageUrl(pageNumber - 1) %>" class="rounded-full bg-slate-100 px-4 py-3 font-semibold text-slate-700">Trang trước</a>
+    <% } else { %>
+      <span aria-disabled="true" class="rounded-full bg-slate-100 px-4 py-3 font-semibold text-slate-400">Trang trước</span>
+    <% } %>
+    <% if (allowJump) { %>
+      <form method="GET" action="<%= jumpUrl[0] %>" class="flex flex-wrap items-center gap-2">
+        <% for (const [key, value] of new URLSearchParams(jumpUrl[1])) { if (key !== "page") { %>
+          <input type="hidden" name="<%= key %>" value="<%= value %>" />
+        <% } } %>
+        <label class="flex items-center gap-2">Đến trang
+          <input name="page" type="number" min="1" max="<%= pageCount %>" value="<%= pageNumber %>" class="h-11 w-20 rounded-full border border-slate-200 px-3 text-center font-semibold" />
+        </label>
+        <button type="submit" class="rounded-full bg-slate-900 px-4 py-3 font-semibold text-white">Đi</button>
+      </form>
+    <% } %>
+    <% if (pageNumber < pageCount) { %>
+      <a href="<%= pageUrl(pageNumber + 1) %>" class="rounded-full bg-brand-50 px-4 py-3 font-semibold text-brand-700">Trang sau</a>
+    <% } else { %>
+      <span aria-disabled="true" class="rounded-full bg-brand-50 px-4 py-3 font-semibold text-slate-400">Trang sau</span>
+    <% } %>
+  </div>
+</nav>

@@ -11,10 +11,6 @@
       return `/products?${params.toString()}`;
     };
 
-    const startItem = pagination.totalItems === 0 ? 0 : (pagination.currentPage - 1) * pagination.pageSize + 1;
-    const endItem = pagination.totalItems === 0
-      ? 0
-      : Math.min(pagination.currentPage * pagination.pageSize, pagination.totalItems);
   %>
 
   <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -81,6 +77,7 @@
   </form>
 
   <div class="min-w-0 overflow-hidden rounded-3xl bg-white shadow-lg shadow-slate-200/60">
+    <%- include("../../partials/pagination", { pageData: pagination, pageUrl: buildPageUrl, itemLabel: "sản phẩm", allowJump: true }) %>
     <div class="table-scroll">
       <table class="min-w-full divide-y divide-slate-200">
       <thead class="bg-slate-50">
@@ -95,7 +92,7 @@
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-100">
-        <% if (products.length) { %>
+      <% if (products.length) { %>
           <% products.forEach((product) => { %>
             <tr>
               <td class="px-6 py-4">
@@ -202,48 +199,5 @@
     </div>
   </div>
 
-  <div class="flex flex-col gap-3 rounded-3xl bg-white px-6 py-4 shadow-lg shadow-slate-200/60 sm:flex-row sm:items-center sm:justify-between">
-    <p class="text-sm text-slate-500">Hiển thị <%= startItem %>-<%= endItem %> / <%= pagination.totalItems %> sản phẩm</p>
-    <div class="flex flex-wrap items-center gap-2">
-      <% if (pagination.hasPrev) { %>
-        <a href="<%= buildPageUrl(pagination.prevPage) %>" class="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200">Trước</a>
-      <% } else { %>
-        <span class="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-400">Trước</span>
-      <% } %>
-
-      <span class="rounded-full bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700">Trang <%= pagination.currentPage %>/<%= pagination.totalPages %></span>
-
-      <form method="GET" action="/products" class="flex items-center gap-2">
-        <% if (filters.category) { %>
-          <input type="hidden" name="category" value="<%= filters.category %>" />
-        <% } %>
-        <% if (filters.productCode) { %>
-          <input type="hidden" name="productCode" value="<%= filters.productCode %>" />
-        <% } %>
-        <% if (filters.size) { %>
-          <input type="hidden" name="size" value="<%= filters.size %>" />
-        <% } %>
-        <label class="sr-only" for="products-page-input">Đến trang</label>
-        <% if (filters.rentSort) { %>
-          <input type="hidden" name="rentSort" value="<%= filters.rentSort %>" />
-        <% } %>
-        <input
-          id="products-page-input"
-          name="page"
-          type="number"
-          min="1"
-          max="<%= pagination.totalPages %>"
-          value="<%= pagination.currentPage %>"
-          class="h-9 w-20 rounded-full border border-slate-200 px-3 text-center text-sm font-semibold text-slate-700 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
-        />
-        <button type="submit" class="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700">Đi</button>
-      </form>
-
-      <% if (pagination.hasNext) { %>
-        <a href="<%= buildPageUrl(pagination.nextPage) %>" class="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200">Tiếp</a>
-      <% } else { %>
-        <span class="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-400">Tiếp</span>
-      <% } %>
-    </div>
-  </div>
+  <%- include("../../partials/pagination", { pageData: pagination, pageUrl: buildPageUrl, itemLabel: "sản phẩm", allowJump: true }) %>
 </section>

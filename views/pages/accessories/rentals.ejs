@@ -25,6 +25,7 @@
       <p class="mt-1 text-slate-500">Xem từng đơn và khung thời gian thuê để quyết định tình trạng phụ kiện.</p>
     </div>
 
+    <%- include("../../partials/pagination", { pageData: pagination, pageUrl: (page) => `/accessories/${accessory._id}/rentals?page=${page}`, itemLabel: "đơn thuê", allowJump: false }) %>
     <% if (rentals.length === 0) { %>
       <div class="mt-6 rounded-3xl border border-dashed border-slate-300 bg-slate-50 px-6 py-10 text-center text-slate-500">
         Chưa có đơn thuê nào cho phụ kiện này.
@@ -59,15 +60,5 @@
     <% } %>
   </div>
 
-  <div class="flex flex-col gap-3 rounded-3xl bg-white px-6 py-4 text-sm text-slate-600 shadow-lg shadow-slate-200/60 sm:flex-row sm:items-center sm:justify-between">
-    <span>Trang <%= pagination.page %>/<%= pagination.totalPages %> · Tổng <%= pagination.totalItems %> đơn thuê</span>
-    <div class="flex gap-2">
-      <% if (pagination.hasPrev) { %>
-        <a href="/accessories/<%= accessory._id %>/rentals?page=<%= pagination.prevPage %>" class="rounded-full bg-slate-100 px-4 py-2 font-semibold text-slate-700">Trang trước</a>
-      <% } %>
-      <% if (pagination.hasNext) { %>
-        <a href="/accessories/<%= accessory._id %>/rentals?page=<%= pagination.nextPage %>" class="rounded-full bg-brand-50 px-4 py-2 font-semibold text-brand-700">Trang sau</a>
-      <% } %>
-    </div>
-  </div>
+  <%- include("../../partials/pagination", { pageData: pagination, pageUrl: (page) => `/accessories/${accessory._id}/rentals?page=${page}`, itemLabel: "đơn thuê", allowJump: false }) %>
 </section>

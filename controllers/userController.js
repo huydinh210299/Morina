@@ -139,6 +139,7 @@ const approveTimekeeping = async (req, res) => {
   const result = await userService.approveTimekeeping({
     userId: req.params.userId,
     timekeepingId: req.params.timekeepingId,
+    month: req.query.month,
     user: req.user
   });
   req.session.success = result.successMessage;
@@ -149,6 +150,7 @@ const deleteTimekeeping = async (req, res) => {
   const result = await userService.deleteTimekeeping({
     userId: req.params.userId,
     timekeepingId: req.params.timekeepingId,
+    month: req.query.month,
     user: req.user
   });
   req.session.success = result.successMessage;

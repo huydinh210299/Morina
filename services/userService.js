@@ -633,7 +633,7 @@ const getPendingTimekeepingData = async ({ month, tab }) => {
   };
 };
 
-const approveTimekeeping = async ({ userId, timekeepingId, user }) => {
+const approveTimekeeping = async ({ userId, timekeepingId, month, user }) => {
   const userItem = await User.findById(userId);
 
   if (!userItem) {
@@ -656,7 +656,7 @@ const approveTimekeeping = async ({ userId, timekeepingId, user }) => {
 
   return {
     successMessage: "Duyệt chấm công thành công.",
-    redirectTo: "/users/timekeeping/pending"
+    redirectTo: `/users/timekeeping/pending?month=${buildAdjustmentRedirectMonth(month, new Date(timekeepingEntry.date))}&tab=timekeeping`
   };
 };
 
@@ -928,7 +928,7 @@ const createFault = async ({ userId, validatedBody, user }) => {
   };
 };
 
-const deleteTimekeeping = async ({ userId, timekeepingId, user }) => {
+const deleteTimekeeping = async ({ userId, timekeepingId, month, user }) => {
   const userItem = await User.findById(userId);
 
   if (!userItem) {
@@ -957,7 +957,7 @@ const deleteTimekeeping = async ({ userId, timekeepingId, user }) => {
 
   return {
     successMessage: "Xóa chấm công đang chờ duyệt thành công.",
-    redirectTo: "/users/timekeeping/pending"
+    redirectTo: `/users/timekeeping/pending?month=${buildAdjustmentRedirectMonth(month, new Date(timekeepingEntry.date))}&tab=timekeeping`
   };
 };
 

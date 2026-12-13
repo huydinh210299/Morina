@@ -153,7 +153,7 @@ const DEFAULT_PRODUCTS = [
   ...buildProducts("H", "H", [35, 35, 40]),
   ...buildProducts("N", "N", Array(7).fill(30), Array(7).fill(20)),
   ...buildProducts("Q", "Q", Array(38).fill(0)),
-  ...buildProducts("Q", "Q", Array(31).fill(0), undefined, 47),
+  ...buildProducts("Q", "Q", Array(32).fill(0), undefined, 47),
   ...buildProducts("AD", "AD", [140, 150, 135, 135, 135], [110, 130, 100, 100, 100], 68),
   ...buildProducts("AD", "AD", [180, 145, 135, 120, 120, 170], [145, 120, 110, 95, 95, 140], 73)
 ];

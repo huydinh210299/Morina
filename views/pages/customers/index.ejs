@@ -5,11 +5,12 @@
   </div>
   <form action="/customers" method="GET" class="flex flex-wrap gap-3 rounded-3xl bg-white p-6 shadow-lg shadow-slate-200/60">
     <label for="customer-keyword" class="sr-only">Tìm kiếm khách hàng</label>
-    <input id="customer-keyword" type="search" name="keyword" value="<%= keyword %>" placeholder="Tìm theo tên hoặc số điện thoại" class="min-w-0 flex-1 rounded-2xl border border-slate-200 px-4 py-3" />
+    <input id="customer-keyword" type="search" name="keyword" value="<%= keyword %>" placeholder="Tìm theo tên hoặc số điện thoại" class="min-w-0 w-full flex-none rounded-2xl border border-slate-200 px-4 py-3 text-base sm:w-auto sm:flex-1" />
     <button type="submit" class="rounded-full bg-brand-500 px-5 py-3 font-semibold text-white">Tìm kiếm</button>
     <a href="/customers" class="rounded-full bg-slate-100 px-5 py-3 font-semibold text-slate-700">Tất cả</a>
   </form>
   <div class="min-w-0 overflow-hidden rounded-3xl bg-white shadow-lg shadow-slate-200/60">
+    <%- include("../../partials/pagination", { pageData: pagination, pageUrl: (page) => `/customers?page=${page}&keyword=${encodeURIComponent(keyword)}`, itemLabel: "khách hàng", allowJump: false }) %>
     <div class="table-scroll">
       <table class="min-w-full divide-y divide-slate-200">
         <thead class="bg-slate-50">
@@ -53,15 +54,5 @@
       </table>
     </div>
   </div>
-  <div class="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-white px-6 py-4 text-sm text-slate-600">
-    <span>Trang <%= pagination.page %>/<%= pagination.totalPages %> · Tổng <%= pagination.totalItems %> khách hàng</span>
-    <div class="flex gap-2">
-      <% if (pagination.page > 1) { %>
-        <a href="/customers?page=<%= pagination.page - 1 %>&amp;keyword=<%= encodeURIComponent(keyword) %>" class="rounded-full bg-slate-100 px-4 py-2 font-semibold">Trang trước</a>
-      <% } %>
-      <% if (pagination.page < pagination.totalPages) { %>
-        <a href="/customers?page=<%= pagination.page + 1 %>&amp;keyword=<%= encodeURIComponent(keyword) %>" class="rounded-full bg-brand-50 px-4 py-2 font-semibold text-brand-700">Trang sau</a>
-      <% } %>
-    </div>
-  </div>
+  <%- include("../../partials/pagination", { pageData: pagination, pageUrl: (page) => `/customers?page=${page}&keyword=${encodeURIComponent(keyword)}`, itemLabel: "khách hàng", allowJump: false }) %>
 </section>
