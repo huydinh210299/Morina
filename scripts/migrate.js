@@ -7,7 +7,8 @@ const migrations = [
   require("./add-payment-date"),
   require("./add-user-active"),
   require("./backfill-customers"),
-  require("./add-customer-feedback")
+  require("./add-customer-feedback"),
+  require("./archive-sx17")
 ];
 const HISTORY_COLLECTION = "migration_history";
 

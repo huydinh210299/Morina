@@ -23,7 +23,19 @@ const loadRunner = (migrations) => {
   return { ...module.exports, calls };
 };
 
-const migrationNames = ["./remove-uuid-ids", "./add-payment-date", "./add-user-active", "./backfill-customers", "./add-customer-feedback"];
+const migrationNames = ["./remove-uuid-ids", "./add-payment-date", "./add-user-active", "./backfill-customers", "./add-customer-feedback", "./archive-sx17"];
+
+test("SX17 migration archives only the matching active product", async () => {
+  const { up } = require("../scripts/archive-sx17");
+  let operation;
+  await up({ collection(name) {
+    assert.equal(name, "products");
+    return { async updateOne(filter, update) { operation = { filter, update }; } };
+  } });
+  assert.deepEqual(operation.filter, { code: "SX17", isDeleted: { $ne: true } });
+  assert.equal(operation.update.$set.isDeleted, true);
+  assert.equal(operation.update.$set.updatedBy, "system");
+});
 
 test("importing migrations does not connect, disconnect, or execute anything", () => {
   const { calls, runMigrations } = loadRunner({});
