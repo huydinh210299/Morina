@@ -101,6 +101,9 @@
                 <p class="mt-1 truncate text-sm font-semibold text-slate-700">Kích thước: <%= product.size || "Chưa có" %></p>
                 <p class="mt-1 truncate text-sm font-semibold text-slate-700">Giá 1 ngày: <%= formatCurrency(product.fullDayPrice) %></p>
                 <p class="mt-1 truncate text-sm font-semibold text-slate-700">Giá 6 giờ: <%= formatCurrency(product.sixHPrice) %></p>
+                <% if (!gallery.showRentSchedule) { %>
+                  <p class="mt-1 text-sm font-semibold text-slate-700">Số lần thuê: <%= product.rentCount %></p>
+                <% } %>
               </div>
               <% if (gallery.showRentSchedule) { %>
                 <span class="shrink-0 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700"><%= product.rentSchedule.length %> lịch</span>

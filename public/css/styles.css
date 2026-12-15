@@ -85,3 +85,7 @@ button {
     font-size: 16px;
   }
 }
+.back-to-top { position: fixed; z-index: 40; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: 50%; color: #fff; background: #1737a4; box-shadow: 0 4px 16px rgba(15, 23, 42, .25); font-size: 1.5rem; font-weight: 700; text-decoration: none; }
+.back-to-top:hover { background: #101d4d; }
+.back-to-top:focus-visible { outline: 3px solid #2155ff; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

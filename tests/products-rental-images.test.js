@@ -119,13 +119,18 @@ test("empty rental gallery and malformed category render safely without loading 
 
 test("ordinary image gallery still includes all products and never queries rental schedules", async (t) => {
   const { counted } = mockCatalog(t);
-  t.mock.method(Order, "aggregate", () => { throw new Error("Should not query schedules"); });
+  t.mock.method(Order, "aggregate", async (pipeline) => {
+    assert.deepEqual(pipeline[1], { $match: { "products.product": { $in: [productId] } } });
+    return [{ _id: productId, count: 3 }];
+  });
   t.mock.method(Order, "find", () => { throw new Error("Should not query orders"); });
   const data = await productService.getImageIndexData();
   assert.deepEqual(counted.mock.calls[0].arguments[0], { isDeleted: false });
   assert.equal(data.gallery.path, "/products/images");
   const html = await renderGallery(data);
   assert.match(html, /Hình ảnh sản phẩm/);
+  assert.equal(data.products[0].rentCount, 3);
+  assert.match(html, /Số lần thuê: 3/);
   assert.doesNotMatch(html, /Đơn hàng và khung giờ thuê/);
 });
 

@@ -283,10 +283,18 @@ const getImageIndexData = async (query = {}, { scheduledOnly = false } = {}) => 
     .limit(IMAGE_PAGE_SIZE)
     .lean();
   const schedules = scheduledOnly ? await getRentalSchedulesByProduct(products, now) : new Map();
+  const rentCounts = !scheduledOnly && products.length
+    ? await Order.aggregate([
+        { $unwind: "$products" },
+        { $match: { "products.product": { $in: products.map((product) => product._id) } } },
+        { $group: { _id: "$products.product", count: { $sum: 1 } } }
+      ])
+    : [];
+  const rentCountByProductId = new Map(rentCounts.map((item) => [String(item._id), item.count]));
   const productsWithDisplayImages = products.map((product) => ({
     ...product,
     displayImageUrl: getCachedImageUrl(product.imageUrl),
-    ...(scheduledOnly ? { rentSchedule: schedules.get(String(product._id)) } : {})
+    ...(scheduledOnly ? { rentSchedule: schedules.get(String(product._id)) } : { rentCount: rentCountByProductId.get(String(product._id)) ?? 0 })
   }));
 
   return {
