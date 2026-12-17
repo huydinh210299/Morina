@@ -88,4 +88,9 @@ button {
 .back-to-top { position: fixed; z-index: 40; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: 50%; color: #fff; background: #1737a4; box-shadow: 0 4px 16px rgba(15, 23, 42, .25); font-size: 1.5rem; font-weight: 700; text-decoration: none; }
 .back-to-top:hover { background: #101d4d; }
 .back-to-top:focus-visible { outline: 3px solid #2155ff; outline-offset: 3px; }
+.assistant-launcher { position: fixed; z-index: 41; right: max(1rem, env(safe-area-inset-right)); bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.75rem); display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: 50%; border: 0; color: #fff; background: #1737a4; box-shadow: 0 4px 16px rgba(15, 23, 42, .25); font-size: 1.35rem; cursor: pointer; }
+.assistant-launcher:hover { background: #101d4d; }
+.assistant-launcher:focus-visible { outline: 3px solid #2155ff; outline-offset: 3px; }
+.assistant-dialog { width: min(32rem, calc(100vw - 2rem)); max-height: min(80vh, 42rem); max-height: min(80dvh, 42rem); padding: 0; border: 0; border-radius: 1.5rem; overflow-y: auto; }
+.assistant-dialog::backdrop { background: rgba(15, 23, 42, .55); }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

@@ -1,0 +1,28 @@
+<button id="assistant-launcher" type="button" class="assistant-launcher" aria-label="Nói với trợ lý tra cứu" title="Nói với trợ lý tra cứu">🎙</button>
+
+<dialog id="assistant-dialog" class="assistant-dialog" aria-labelledby="assistant-dialog-title">
+  <div class="rounded-3xl bg-white p-5 shadow-xl sm:p-6">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h2 id="assistant-dialog-title" class="text-xl font-bold text-slate-900">Trợ lý tra cứu</h2>
+        <p class="mt-1 text-sm text-slate-600">Nói câu hỏi bằng tiếng Việt.</p>
+      </div>
+      <button id="assistant-close" type="button" class="rounded-full bg-slate-100 px-3 py-1 text-xl text-slate-700" aria-label="Đóng trợ lý">×</button>
+    </div>
+
+    <p id="assistant-status" class="mt-5 text-sm font-semibold text-brand-700" role="status" aria-live="polite"></p>
+    <p id="assistant-transcript" class="mt-3 hidden rounded-2xl bg-slate-100 p-3 text-sm text-slate-700"></p>
+    <div id="assistant-answer" class="mt-4 text-slate-900" aria-live="polite"></div>
+
+    <form id="assistant-text-form" class="mt-4 hidden gap-2 sm:flex-row">
+      <label for="assistant-text" class="sr-only">Nhập câu hỏi</label>
+      <input id="assistant-text" type="text" maxlength="300" class="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2" placeholder="Nhập câu hỏi của bạn" />
+      <button type="submit" class="rounded-xl bg-brand-700 px-4 py-2 font-semibold text-white">Tra cứu</button>
+    </form>
+
+    <div class="mt-5 flex flex-wrap gap-2">
+      <button id="assistant-repeat" type="button" class="rounded-full bg-brand-700 px-4 py-2 font-semibold text-white">🎙 Nói lại</button>
+      <button id="assistant-close-bottom" type="button" class="rounded-full bg-slate-100 px-4 py-2 font-semibold text-slate-700">Đóng</button>
+    </div>
+  </div>
+</dialog>

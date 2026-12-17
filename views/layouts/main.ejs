@@ -25,7 +25,7 @@
         }
       };
     </script>
-    <link rel="stylesheet" href="/css/styles.css?v=20261215-1" />
+    <link rel="stylesheet" href="/css/styles.css?v=20261216-1" />
   </head>
   <body class="min-h-screen bg-slate-100 text-slate-900">
     <div class="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(33,85,255,0.08),_transparent_35%),linear-gradient(to_bottom,_#f8fafc,_#e2e8f0)]">
@@ -38,7 +38,13 @@
         <%- body %>
       </main>
     </div>
+    <% if (currentUser && ["admin", "staff"].includes(currentUser.role)) { %>
+      <%- include("../partials/assistant-widget") %>
+    <% } %>
     <a href="#dau-trang" class="back-to-top" aria-label="Về đầu trang" title="Về đầu trang">↑</a>
     <script src="/js/app.js?v=20261025-1"></script>
+    <% if (currentUser && ["admin", "staff"].includes(currentUser.role)) { %>
+      <script src="/js/assistant-widget.js?v=20261216-1" defer></script>
+    <% } %>
   </body>
 </html>

@@ -41,6 +41,12 @@ npm run dev
 
 The app runs on `http://localhost:3000` by default. On startup (`npm start`, `npm run dev`, or `node server.js`), it connects to MongoDB, applies pending migrations, seeds initial data, and then accepts requests. Completed migrations are skipped using `migration_history`. If a migration fails, startup stops so the app does not serve requests against an incomplete schema.
 
+## Trợ lý tra cứu
+
+Người dùng admin và staff có nút trợ lý nổi phía trên nút về đầu trang ở mọi trang. Nhấn nút để nói câu hỏi về size, lịch thuê hoặc trạng thái đơn; câu hỏi được gửi qua Gemini rồi kết quả hiện trong popup. Để dùng trợ lý, đặt `GEMINI_API_KEY` trong `.env` (hoặc biến môi trường production); có thể đổi model qua `GEMINI_MODEL`. Khởi động lại ứng dụng sau khi thêm key. Không đưa key vào mã nguồn hoặc trình duyệt.
+
+Micro dùng nhận dạng giọng nói tiếng Việt của trình duyệt. Popup hiển thị câu đã nghe và kết quả, có nút nói lại và đóng. Gemini nhận danh sách danh mục hiện có để hiểu tên danh mục và cách đọc mã như “áo dài 12”, “a đê 12” hay “AD 12”. Backend chuẩn hóa thành mã sản phẩm trước khi tra dữ liệu; nếu thiếu số thứ tự, trợ lý hỏi lại. Nếu trình duyệt không hỗ trợ micro hoặc chưa được cấp quyền, popup cho phép nhập câu hỏi. Trợ lý chỉ tra cứu và không thay đổi đơn hàng. Backend không đính kèm dữ liệu khách hàng vào yêu cầu Gemini; nội dung câu hỏi do nhân viên nhập được gửi để phân loại.
+
 ## Customer data migration
 
 Customer data is migrated automatically on startup. You can also run pending migrations manually:
