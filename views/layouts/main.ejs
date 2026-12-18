@@ -37,6 +37,15 @@
         <%- include("../partials/flash") %>
         <%- body %>
       </main>
+      <footer class="border-t border-slate-200/70 bg-white/70">
+        <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <p class="m-0">© Morina · Tiệm thuê đồ Hà Nội</p>
+          <nav class="flex flex-wrap gap-x-5 gap-y-2" aria-label="Thông tin pháp lý">
+            <a href="/privacy-policy" class="font-medium text-brand-700 underline-offset-4 hover:underline">Chính sách quyền riêng tư</a>
+            <a href="/terms" class="font-medium text-brand-700 underline-offset-4 hover:underline">Điều khoản sử dụng</a>
+          </nav>
+        </div>
+      </footer>
     </div>
     <% if (currentUser && ["admin", "staff"].includes(currentUser.role)) { %>
       <%- include("../partials/assistant-widget") %>

@@ -27,6 +27,7 @@ const userRoutes = require("./routes/userRoutes");
 const financeRoutes = require("./routes/financeRoutes");
 const noteRoutes = require("./routes/noteRoutes");
 const assistantRoutes = require("./routes/assistantRoutes");
+const legalRoutes = require("./routes/legalRoutes");
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -97,6 +98,8 @@ app.use((req, res, next) => {
 });
 
 app.use(attachUser);
+
+app.use(legalRoutes);
 
 app.get("/", (req, res) => {
   if (req.user) {
