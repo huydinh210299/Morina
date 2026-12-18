@@ -97,6 +97,14 @@ Core variables:
 
 For production deployment, also see `.env.production.example`.
 
+### Ảnh đơn hàng trên Google Drive
+
+1. Bật Google Drive API cho dự án Google Cloud và tạo thông tin đăng nhập OAuth cho ứng dụng web. Điền `GOOGLE_DRIVE_CLIENT_ID` và `GOOGLE_DRIVE_CLIENT_SECRET` vào môi trường của máy chủ.
+2. Dùng tài khoản quản lý ảnh để cấp quyền truy cập ngoại tuyến cho ứng dụng. Đặt refresh token của cùng OAuth client vào `GOOGLE_DRIVE_REFRESH_TOKEN`. Với phạm vi `https://www.googleapis.com/auth/drive.file`, dùng thư mục gốc do chính ứng dụng tạo hoặc được người dùng cấp cho ứng dụng qua Google Picker. [Hướng dẫn OAuth của Google](https://developers.google.com/identity/protocols/oauth2/web-server#offline)
+3. Đặt `GOOGLE_DRIVE_FOLDER_ID` bằng ID thư mục gốc (phần sau `/folders/` trong liên kết Drive). Tài khoản phải có quyền tạo thư mục, tải lên và xóa ảnh ở đó. Khi dùng quy trình triển khai GitHub Actions, thêm cả bốn biến vào secret `APP_ENV_FILE`.
+
+Sau khi máy chủ nạp cấu hình, ảnh mới sẽ được lưu trong thư mục có tên theo ngày tạo hiển thị trên đơn, ví dụ `18/12/2026`. Ứng dụng dùng quyền đăng nhập của nhân viên để hiển thị ảnh trong đơn. Mỗi lần lưu có thể thêm tối đa bốn ảnh JPEG, PNG hoặc WebP, mỗi ảnh tối đa 5 MB.
+
 ## Deployment
 
 Deployment documentation lives in [DEPLOYMENT.md](./DEPLOYMENT.md). The repository includes:

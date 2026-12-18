@@ -3,6 +3,7 @@ const Product = require("../models/Product");
 const Accessory = require("../models/Accessory");
 const User = require("../models/User");
 const customerService = require("./customerService");
+const orderImages = require("./orderImageService");
 const { parseOrderPayload } = require("../utils/requestParsers");
 const {
   orderSchema,
@@ -495,28 +496,29 @@ const getEditData = async (id) => {
   };
 };
 
-const getEditDataFromBody = async (id, body, error) => ({
-  ...(await getEditData(id)),
-  order: {
-    ...parseOrderPayload(body),
-    _id: id
-  },
-  error
-});
+const getEditDataFromBody = async (id, body, error) => {
+  const view = await getEditData(id);
+  return {
+    ...view,
+    order: { ...parseOrderPayload(body), _id: id, images: view.order.images },
+    error
+  };
+};
 
-const createOrder = async ({ body, user }) => {
+const createOrder = async ({ body, user, files }) => {
   const payload = buildValidatedOrder(body);
   payload.orderAmount = resolveOrderAmount(payload);
   await ensureOrderConflictConfirmed({ body, payload });
 
-  const order = await Order.create(setCreateAuditFields(payload, user));
-  try {
-    await customerService.recordOrder(payload);
-  } catch (error) {
-    // Do not leave a new order behind if customer tracking fails.
-    await Order.findByIdAndDelete(order._id);
-    throw error;
-  }
+  await orderImages.withUploads(files, payload.createdAt, async (images) => {
+    const order = await Order.create(setCreateAuditFields({ ...payload, images }, user));
+    try {
+      await customerService.recordOrder(payload);
+    } catch (error) {
+      await Order.findByIdAndDelete(order._id);
+      throw error;
+    }
+  });
 
   const productIds = [...new Set(payload.products.map((item) => `${item.product}`))];
   if (productIds.length) {
@@ -541,16 +543,46 @@ const createOrder = async ({ body, user }) => {
   };
 };
 
-const updateOrder = async ({ id, body, user }) => {
-  await findOrderOrFail(id);
-  const payload = buildValidatedOrder(body);
+const removeOrderImage = async (id, url) => {
+  await orderImages.remove(url);
+  await Order.updateOne({ _id: id }, { $pull: { images: url } });
+};
+
+const readOrderImage = async (id, url) => {
+  const order = await findOrderOrFail(id);
+  if (!order.images.includes(url)) {
+    throw Object.assign(new Error("Không tìm thấy ảnh trong đơn hàng."), { statusCode: 404 });
+  }
+  return orderImages.read(url);
+};
+
+const updateOrder = async ({ id, body, user, files }) => {
+  const order = await findOrderOrFail(id);
+  const payload = buildValidatedOrder({ ...body, createdAt: body.createdAt ?? order.createdAt });
   payload.orderAmount = resolveOrderAmount(payload);
   await ensureOrderConflictConfirmed({ body, payload, excludeOrderId: id });
 
-  await Order.findByIdAndUpdate(id, setUpdateAuditFields(payload, user), {
-    runValidators: true,
-    overwriteImmutable: true
+  const removeUrls = [].concat(body.removeImages || []);
+  if (removeUrls.some((url) => !order.images.includes(url))) {
+    throw Object.assign(new Error("Danh sách ảnh đã thay đổi. Vui lòng kiểm tra lại ảnh cần xóa."), { statusCode: 409 });
+  }
+  await orderImages.withUploads(files, payload.createdAt, async (urls) => {
+    const update = { $set: setUpdateAuditFields(payload, user) };
+    if (urls.length) update.$push = { images: { $each: urls } };
+    const updated = await Order.findByIdAndUpdate(id, update, {
+      runValidators: true,
+      overwriteImmutable: true
+    });
+    if (!updated) throw Object.assign(new Error("Không tìm thấy đơn hàng."), { statusCode: 404 });
   });
+  try {
+    for (const url of new Set(removeUrls)) await removeOrderImage(id, url);
+  } catch {
+    return {
+      errorMessage: "Đã lưu đơn hàng nhưng chưa xóa hết ảnh. Vui lòng chọn lại ảnh cần xóa và lưu lại.",
+      redirectTo: `/orders/${id}/edit`
+    };
+  }
 
   return {
     successMessage: "Cập nhật đơn hàng thành công.",
@@ -559,8 +591,12 @@ const updateOrder = async ({ id, body, user }) => {
 };
 
 const deleteOrder = async (id) => {
-  await findOrderOrFail(id);
-  await Order.findByIdAndDelete(id);
+  const order = await findOrderOrFail(id);
+  for (const url of order.images) await removeOrderImage(id, url);
+  const deleted = await Order.findOneAndDelete({ _id: id, "images.0": { $exists: false } });
+  if (!deleted) {
+    throw Object.assign(new Error("Đơn hàng vừa thay đổi. Vui lòng kiểm tra trước khi xóa lại."), { statusCode: 409 });
+  }
 
   return {
     successMessage: "Xóa đơn hàng thành công.",
@@ -908,6 +944,7 @@ const checkOrderConflicts = async ({ id, body }) => {
 };
 
 module.exports = {
+  readOrderImage,
   getIndexData,
   getCreateData,
   getCreateDataFromBody,

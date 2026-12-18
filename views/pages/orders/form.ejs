@@ -44,7 +44,7 @@
     <p class="mt-1 text-slate-500">Tạo đơn hàng với dòng sản phẩm, dòng phụ kiện, thanh toán và các trạng thái vận hành.</p>
   </div>
 
-  <form action="<%= formAction %>" method="<%= formMethod %>" class="space-y-6" data-conflict-check-url="/orders/conflicts">
+  <form action="<%= formAction %>" method="<%= formMethod %>" enctype="multipart/form-data" class="space-y-6" data-conflict-check-url="/orders/conflicts">
     <script id="order-form-data" type="application/json"><%- JSON.stringify({ products: productLookup, accessories: accessoryLookup }) %></script>
     <input type="hidden" name="currentOrderId" value="<%= order?._id || '' %>" />
     <input type="hidden" name="conflictOverride" value="false" data-conflict-override />
@@ -248,11 +248,31 @@
       </div>
     </div>
 
+    <section class="space-y-4 rounded-[2rem] bg-white p-8 shadow-xl shadow-slate-200/60" data-order-images>
+      <h2 class="text-2xl font-black text-slate-900">Ảnh đơn hàng</h2>
+      <%- include("../../partials/order-images", { order, editable: true }) %>
+      <p class="text-sm text-slate-600">Mỗi lần lưu có thể thêm tối đa 4 ảnh JPEG, PNG hoặc WebP, mỗi ảnh tối đa 5 MB. Ảnh đã chọn xóa sẽ được xóa trên Drive khi lưu đơn.</p>
+      <div class="flex flex-wrap gap-3">
+        <label class="cursor-pointer rounded-full bg-brand-50 px-4 py-2 font-semibold text-brand-700 focus-within:ring-2">
+          Chọn ảnh
+          <input type="file" name="orderImages" accept="image/jpeg,image/png,image/webp" multiple data-image-picker class="sr-only" />
+        </label>
+        <label class="cursor-pointer rounded-full bg-brand-50 px-4 py-2 font-semibold text-brand-700 focus-within:ring-2">
+          Chụp ảnh
+          <input type="file" name="orderImages" accept="image/*" capture="environment" data-image-picker class="sr-only" />
+        </label>
+      </div>
+      <input type="file" name="orderImages" multiple hidden disabled data-image-files />
+      <p class="text-sm text-rose-700" role="alert" data-image-error></p>
+      <div class="flex flex-wrap gap-4" data-image-previews></div>
+    </section>
+
     <div class="flex flex-wrap gap-3">
       <button type="submit" class="rounded-full bg-brand-500 px-6 py-3 font-semibold text-white transition hover:bg-brand-700 disabled:cursor-wait disabled:opacity-60">Lưu đơn hàng</button>
       <a href="/orders" class="rounded-full bg-slate-100 px-6 py-3 font-semibold text-slate-700">Hủy</a>
     </div>
   </form>
+  <script src="/js/order-images.js" defer></script>
 </section>
 
 <template id="product-row-template">

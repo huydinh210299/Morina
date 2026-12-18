@@ -1,5 +1,6 @@
 const express = require("express");
 const orderController = require("../controllers/orderController");
+const orderImageUpload = require("../middleware/orderImageUpload");
 const { requireAuth, allowRoles } = require("../middleware/authMiddleware");
 const { USER_ROLES } = require("../utils/constants");
 
@@ -9,7 +10,7 @@ router.use(requireAuth, allowRoles(USER_ROLES.ADMIN, USER_ROLES.STAFF));
 router.get("/", orderController.renderIndex);
 router.get("/new", orderController.renderCreate);
 router.post("/conflicts", orderController.checkConflicts);
-router.post("/", orderController.create);
+router.post("/", orderImageUpload, orderController.create);
 router.post("/:id/payments", orderController.addPayment);
 router.put("/:id/payments/:paymentIndex", orderController.updatePayment);
 router.post("/:id/products", orderController.addProduct);
@@ -20,7 +21,8 @@ router.post("/:id/status", orderController.updateStatus);
 router.post("/:id/note", orderController.updateNote);
 router.get("/:id", orderController.renderShow);
 router.get("/:id/edit", orderController.renderEdit);
-router.put("/:id", orderController.update);
+router.get("/:id/image", orderController.showImage);
+router.put("/:id", orderImageUpload, orderController.update);
 router.delete("/:id", allowRoles(USER_ROLES.ADMIN), orderController.remove);
 
 module.exports = router;

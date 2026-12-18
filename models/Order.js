@@ -92,6 +92,7 @@ const orderSchema = new mongoose.Schema(
       trim: true,
       default: ""
     },
+    images: { type: [String], default: [] },
     products: [orderLineSchema],
     accessories: [orderLineSchema],
     generalStartTime: {

@@ -674,13 +674,16 @@ if (orderForm) {
     }
 
     try {
+      const fields = new FormData(orderForm);
+      fields.delete("orderImages");
+      fields.delete("removeImages");
       const response = await fetch(orderForm.dataset.conflictCheckUrl || "/orders/conflicts", {
         method: "POST",
         headers: {
           Accept: "application/json",
           "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
         },
-        body: new URLSearchParams(new FormData(orderForm)).toString()
+        body: new URLSearchParams(fields).toString()
       });
 
       if (!response.ok) {
@@ -710,6 +713,23 @@ if (orderForm) {
 }
 
 document.addEventListener("click", (event) => {
+  const orderImagePreview = event.target.closest("[data-order-image-preview]");
+  if (orderImagePreview) {
+    const modal = document.querySelector("[data-order-image-modal]");
+    const fullImage = modal?.querySelector("[data-order-image-full]");
+    if (modal && fullImage) {
+      fullImage.src = orderImagePreview.dataset.imageSrc;
+      fullImage.alt = orderImagePreview.dataset.imageAlt;
+      modal.showModal();
+    }
+    return;
+  }
+
+  if (event.target.closest("[data-order-image-close]")) {
+    document.querySelector("[data-order-image-modal]")?.close();
+    return;
+  }
+
   const productPreview = event.target.closest("[data-product-image-preview]");
   if (productPreview) {
     openProductImageModal(productPreview);

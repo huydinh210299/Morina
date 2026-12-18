@@ -106,7 +106,9 @@ app.get("/", (req, res) => {
     return res.redirect(authService.getDefaultRouteForUser(req.user));
   }
 
-  return res.redirect("/auth/login");
+  return res.render("pages/public/home", {
+    title: "Hệ thống quản lý Morina"
+  });
 });
 
 app.get("/health", (req, res) => {

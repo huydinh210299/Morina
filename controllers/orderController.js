@@ -30,7 +30,7 @@ const create = async (req, res) => {
 
     await renderOrderFormError(res, {
       body: req.body,
-      message: error.message,
+      message: req.files?.length ? `${error.message} Vui lòng chọn lại ảnh trước khi lưu.` : error.message,
       statusCode: error.statusCode
     });
   }
@@ -54,15 +54,17 @@ const update = async (req, res) => {
     const result = await orderService.updateOrder({
       id: req.params.id,
       body: req.body,
+      files: req.files,
       user: req.user
     });
-    req.session.success = result.successMessage;
+    if (result.errorMessage) req.session.error = result.errorMessage;
+    else req.session.success = result.successMessage;
     res.redirect(result.redirectTo);
   } catch (error) {
     await renderOrderFormError(res, {
       id: req.params.id,
       body: req.body,
-      message: error.message,
+      message: req.files?.length ? `${error.message} Vui lòng chọn lại ảnh trước khi lưu.` : error.message,
       statusCode: error.statusCode
     });
   }
@@ -76,6 +78,11 @@ const remove = async (req, res) => {
 
 const renderShow = async (req, res) => {
   res.render("pages/orders/view", await orderService.getShowData(req.params.id));
+};
+
+const showImage = async (req, res) => {
+  const { data, type } = await orderService.readOrderImage(req.params.id, req.query.url);
+  res.set({ "Content-Type": type, "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store" }).send(data);
 };
 
 const addPayment = async (req, res) => {
@@ -188,6 +195,7 @@ const updateNote = async (req, res) => {
 };
 
 module.exports = wrapControllerHandlers({
+  showImage,
   renderIndex,
   renderCreate,
   checkConflicts,
