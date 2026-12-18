@@ -548,6 +548,18 @@ const removeOrderImage = async (id, url) => {
   await Order.updateOne({ _id: id }, { $pull: { images: url } });
 };
 
+const addOrderImages = async ({ id, files }) => {
+  const order = await findOrderOrFail(id);
+  if (!files?.length) {
+    throw Object.assign(new Error("Vui lòng chọn ít nhất một ảnh để tải lên."), { statusCode: 400 });
+  }
+
+  await orderImages.withUploads(files, order.createdAt, async (urls) => {
+    const updated = await Order.findByIdAndUpdate(id, { $push: { images: { $each: urls } } }, { runValidators: true });
+    if (!updated) throw Object.assign(new Error("Không tìm thấy đơn hàng."), { statusCode: 404 });
+  });
+};
+
 const readOrderImage = async (id, url) => {
   const order = await findOrderOrFail(id);
   if (!order.images.includes(url)) {
@@ -945,6 +957,7 @@ const checkOrderConflicts = async ({ id, body }) => {
 
 module.exports = {
   readOrderImage,
+  addOrderImages,
   getIndexData,
   getCreateData,
   getCreateDataFromBody,

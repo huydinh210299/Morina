@@ -19,6 +19,7 @@ router.put("/:id/deposit", orderController.updateDeposit);
 router.put("/:id/rental-dates", orderController.updateRentalDates);
 router.post("/:id/status", orderController.updateStatus);
 router.post("/:id/note", orderController.updateNote);
+router.post("/:id/images", orderImageUpload, orderController.addImages);
 router.get("/:id", orderController.renderShow);
 router.get("/:id/edit", orderController.renderEdit);
 router.get("/:id/image", orderController.showImage);

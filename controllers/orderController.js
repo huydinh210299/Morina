@@ -85,6 +85,16 @@ const showImage = async (req, res) => {
   res.set({ "Content-Type": type, "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store" }).send(data);
 };
 
+const addImages = async (req, res) => {
+  try {
+    await orderService.addOrderImages({ id: req.params.id, files: req.files });
+    req.session.success = "Đã thêm ảnh vào đơn hàng.";
+  } catch (error) {
+    req.session.error = req.files?.length ? `${error.message} Vui lòng chọn lại ảnh để tải lên.` : error.message;
+  }
+  res.redirect(`/orders/${req.params.id}`);
+};
+
 const addPayment = async (req, res) => {
   const result = await orderService.addOrderPayment({
     id: req.params.id,
@@ -195,6 +205,7 @@ const updateNote = async (req, res) => {
 };
 
 module.exports = wrapControllerHandlers({
+  addImages,
   showImage,
   renderIndex,
   renderCreate,

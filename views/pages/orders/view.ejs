@@ -62,18 +62,38 @@
       </div>
     </div>
 
-    <% if (order.images?.length) { %>
-      <section class="mt-6 space-y-3">
-        <h2 class="text-xl font-black text-slate-900">Ảnh đơn hàng</h2>
+    <section class="mt-6 space-y-4" data-order-images>
+      <h2 class="text-xl font-black text-slate-900">Ảnh đơn hàng</h2>
+      <% if (order.images?.length) { %>
         <%- include("../../partials/order-images", { order, editable: false }) %>
-      </section>
+      <% } else { %>
+        <p class="text-sm text-slate-600">Chưa có ảnh cho đơn hàng này.</p>
+      <% } %>
+      <form action="/orders/<%= order._id %>/images" method="POST" enctype="multipart/form-data" class="space-y-3 rounded-3xl border border-slate-200 bg-slate-50 p-5">
+        <p class="font-semibold text-slate-800">Thêm ảnh cho đơn hàng</p>
+        <p class="text-sm text-slate-600">Có thể tải lên tối đa 4 ảnh mỗi lần, mỗi ảnh tối đa 5 MB.</p>
+        <div class="flex flex-wrap gap-3">
+          <label class="cursor-pointer rounded-full bg-brand-50 px-4 py-2 font-semibold text-brand-700 focus-within:ring-2">
+            Chọn ảnh
+            <input type="file" name="orderImages" accept="image/jpeg,image/png,image/webp" multiple data-image-picker class="sr-only" />
+          </label>
+          <label class="cursor-pointer rounded-full bg-brand-50 px-4 py-2 font-semibold text-brand-700 focus-within:ring-2">
+            Chụp ảnh
+            <input type="file" name="orderImages" accept="image/*" capture="environment" data-image-picker class="sr-only" />
+          </label>
+        </div>
+        <input type="file" name="orderImages" multiple hidden disabled data-image-files />
+        <p class="text-sm text-rose-700" role="alert" data-image-error></p>
+        <div class="flex flex-wrap gap-4" data-image-previews></div>
+        <button type="submit" class="rounded-full bg-brand-500 px-5 py-2.5 font-semibold text-white transition hover:bg-brand-700">Tải ảnh lên</button>
+      </form>
     <dialog data-order-image-modal class="w-[min(96vw,72rem)] max-w-none rounded-3xl border-0 bg-slate-950 p-3 shadow-2xl backdrop:bg-slate-950/80">
       <div class="flex justify-end pb-2">
         <button type="button" data-order-image-close class="rounded-full bg-white/10 px-4 py-2 font-semibold text-white hover:bg-white/20">Đóng</button>
       </div>
       <img data-order-image-full alt="Ảnh đơn hàng" class="mx-auto max-h-[82vh] max-w-full rounded-2xl object-contain" />
     </dialog>
-    <% } %>
+    </section>
     <% if (order.note) { %>
       <div class="mt-6 rounded-3xl bg-slate-50 p-5">
         <p class="text-sm font-semibold uppercase tracking-[0.25em] text-slate-500">Ghi chú</p>
@@ -151,3 +171,4 @@
     <% } %>
   </div>
 </section>
+<script src="/js/order-images.js" defer></script>
