@@ -251,7 +251,7 @@
     <section class="space-y-4 rounded-[2rem] bg-white p-8 shadow-xl shadow-slate-200/60" data-order-images>
       <h2 class="text-2xl font-black text-slate-900">Ảnh đơn hàng</h2>
       <%- include("../../partials/order-images", { order, editable: true }) %>
-      <p class="text-sm text-slate-600">Mỗi lần lưu có thể thêm tối đa 4 ảnh JPEG, PNG hoặc WebP, mỗi ảnh tối đa 5 MB. Ảnh đã chọn xóa sẽ được xóa trên Drive khi lưu đơn.</p>
+      <p class="text-sm text-slate-600">Ảnh được giảm dung lượng trước khi gửi. Mỗi lần lưu có thể thêm tối đa 4 ảnh. Ảnh đã chọn xóa sẽ được xóa trên Drive khi lưu đơn.</p>
       <div class="flex flex-wrap gap-3">
         <label class="cursor-pointer rounded-full bg-brand-50 px-4 py-2 font-semibold text-brand-700 focus-within:ring-2">
           Chọn ảnh
@@ -264,6 +264,7 @@
       </div>
       <input type="file" name="orderImages" multiple hidden disabled data-image-files />
       <p class="text-sm text-rose-700" role="alert" data-image-error></p>
+      <p class="text-sm text-slate-600" role="status" aria-live="polite" data-image-status></p>
       <div class="flex flex-wrap gap-4" data-image-previews></div>
     </section>
 
@@ -272,7 +273,7 @@
       <a href="/orders" class="rounded-full bg-slate-100 px-6 py-3 font-semibold text-slate-700">Hủy</a>
     </div>
   </form>
-  <script src="/js/order-images.js" defer></script>
+  <script src="/js/order-images.js?v=20261218-2" defer></script>
 </section>
 
 <template id="product-row-template">
