@@ -1,102 +1,20 @@
 const Order = require("../models/Order");
 const SaleEvent = require("../models/SaleEvent");
+const orderKanbanService = require("./orderKanbanService");
+const { getRentalBoardDates } = require("../utils/rentalBoardDates");
+const { USER_ROLES } = require("../utils/constants");
 
-const getDayRange = (date) => {
-  const start = new Date(date);
-  start.setHours(0, 0, 0, 0);
-
-  const end = new Date(date);
-  end.setHours(23, 59, 59, 999);
-
-  return { start, end };
-};
-
-const getTodayTomorrowFilter = () => {
-  const todayRange = getDayRange(new Date());
-  const tomorrow = new Date(todayRange.start);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const tomorrowRange = getDayRange(tomorrow);
-
-  return {
-    $or: [
-      {
-        generalStartTime: {
-          $gte: todayRange.start,
-          $lte: todayRange.end
-        }
-      },
-      {
-        generalStartTime: {
-          $gte: tomorrowRange.start,
-          $lte: tomorrowRange.end
-        }
-      }
-    ]
-  };
-};
-
-const getDashboardData = async (user) => {
-  const today = new Date();
-  const tomorrow = new Date(today);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-
-  const todayRange = getDayRange(today);
-  const tomorrowRange = getDayRange(tomorrow);
-  const todayTomorrowFilter = getTodayTomorrowFilter();
-
-  const [todayOrders, tomorrowOrders, createdTodayOrders, bookshipOrders, returnDueTodayOrders, overdueUnreturnedOrders, activeSaleEvents] = await Promise.all([
-    Order.countDocuments({
-      generalStartTime: {
-        $gte: todayRange.start,
-        $lte: todayRange.end
-      }
-    }),
-    Order.countDocuments({
-      generalStartTime: {
-        $gte: tomorrowRange.start,
-        $lte: tomorrowRange.end
-      }
-    }),
-    Order.countDocuments({
-      createdAt: {
-        $gte: todayRange.start,
-        $lte: todayRange.end
-      }
-    }),
-    Order.countDocuments({
-      ...todayTomorrowFilter,
-      bookship: true,
-      alreadyPickup: false
-    }),
-    Order.countDocuments({
-      generalEndTime: {
-        $gte: todayRange.start,
-        $lte: todayRange.end
-      },
-      returned: false
-    }),
-    Order.countDocuments({
-      generalEndTime: { $lt: new Date() },
-      returned: false
-    }),
-    SaleEvent.find({ status: "active" }).select("title description updatedAt").sort({ updatedAt: -1, createdAt: -1 })
+const getDashboardData = async (user, query = {}) => {
+  const now = new Date();
+  const { today, tomorrow } = getRentalBoardDates(now);
+  const canViewOrders = [USER_ROLES.ADMIN, USER_ROLES.STAFF].includes(user.role);
+  const [createdTodayOrders, activeSaleEvents, board] = await Promise.all([
+    Order.countDocuments({ createdAt: { $gte: today, $lt: tomorrow } }),
+    SaleEvent.find({ status: "active" }).select("title description updatedAt").sort({ updatedAt: -1, createdAt: -1 }),
+    canViewOrders ? orderKanbanService.getKanbanData(query, now) : Promise.resolve(null)
   ]);
 
-  return {
-    title: "Tổng quan",
-    currentUser: user,
-    activeSaleEvents,
-    stats: {
-      todayOrders,
-      tomorrowOrders,
-      createdTodayOrders,
-      bookshipOrders,
-      returnDueTodayOrders,
-      overdueUnreturnedOrders
-    }
-  };
+  return { title: "Tổng quan", currentUser: user, activeSaleEvents, createdTodayOrders, board };
 };
 
-module.exports = {
-  getDashboardData
-};
+module.exports = { getDashboardData };

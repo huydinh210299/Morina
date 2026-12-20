@@ -1,0 +1,70 @@
+<section class="space-y-6" aria-labelledby="kanban-heading">
+  <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <p class="text-sm font-semibold text-brand-700">Lịch giao · nhận · trả</p>
+      <h2 id="kanban-heading" class="mt-1 text-3xl font-black text-slate-900">Bảng Kanban</h2>
+      <p class="mt-2 text-sm text-slate-500">Hôm nay, <%= board.todayLabel %> · Giờ Việt Nam</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="/dashboard#kanban-heading" class="rounded-full border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700">Làm mới</a>
+      <a href="/orders" class="rounded-full border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700">Danh sách đơn</a>
+      <a href="/orders/new" class="rounded-full bg-brand-500 px-4 py-3 text-sm font-semibold text-white hover:bg-brand-700">+ Tạo đơn hàng</a>
+    </div>
+  </header>
+
+  <div class="kanban-board" role="region" aria-label="Bảng theo dõi đơn hàng, cuộn ngang để xem các cột" tabindex="0">
+    <% board.columns.forEach((column) => { %>
+      <section id="column-<%= column.key %>" class="kanban-column kanban-column--<%= column.tone %>" aria-labelledby="heading-<%= column.key %>">
+        <header class="kanban-column-header">
+          <div class="flex items-start justify-between gap-2">
+            <h3 id="heading-<%= column.key %>" class="text-base font-extrabold"><%= column.title %></h3>
+            <span class="kanban-count" aria-label="<%= column.pagination.totalItems %> đơn"><%= column.pagination.totalItems %></span>
+          </div>
+          <p class="mt-2 text-xs"><%= column.description %></p>
+        </header>
+
+        <div class="kanban-cards">
+          <% if (!column.orders.length) { %>
+            <p class="kanban-empty">Không có đơn hàng trong nhóm này.</p>
+          <% } %>
+          <% column.orders.forEach((order) => { %>
+            <article class="kanban-card">
+              <div class="mb-3 flex flex-wrap gap-1.5">
+                <span class="kanban-badge"><%= order.statusLabel %></span>
+                <% if (order.important) { %><span class="kanban-badge kanban-badge--important">Quan trọng</span><% } %>
+                <% if (order.bookship) { %><span class="kanban-badge">Giao hàng</span><% } %>
+                <% if (order.isOverdue) { %><span class="kanban-badge kanban-badge--overdue">Quá hạn</span><% } %>
+              </div>
+              <h4 class="font-bold text-slate-900"><a class="hover:text-brand-700 hover:underline" href="/orders/<%= order._id %>"><%= order.customerName %></a></h4>
+              <p class="mt-1 text-sm text-slate-600"><%= order.phone %></p>
+              <dl class="kanban-dates">
+                <div><dt>Nhận</dt><dd><%= order.startLabel %></dd></div>
+                <div class="<%= order.isOverdue ? 'text-rose-700' : '' %>"><dt>Trả</dt><dd><%= order.endLabel %></dd></div>
+              </dl>
+              <% if (order.items.length) { %>
+                <ul class="kanban-items" aria-label="Sản phẩm và phụ kiện">
+                  <% order.items.forEach((item) => { %>
+                    <li><span><%= item.label %></span><span class="shrink-0 text-slate-500">×<%= item.amount %></span></li>
+                  <% }) %>
+                </ul>
+              <% } %>
+              <% if (order.note) { %><p class="kanban-note"><%= order.note %></p><% } %>
+              <a href="/orders/<%= order._id %>" class="kanban-detail" aria-label="Xem chi tiết đơn của <%= order.customerName %>">Xem chi tiết <span aria-hidden="true">↗</span></a>
+            </article>
+          <% }) %>
+        </div>
+
+        <nav class="kanban-pagination" aria-label="Phân trang <%= column.title %>">
+          <p>Trang <%= column.pagination.page %>/<%= column.pagination.totalPages %> · <%= column.pagination.totalItems %> đơn</p>
+          <% if (column.pagination.totalPages > 1) { %>
+            <div class="mt-2 flex items-center justify-between gap-2">
+              <% if (column.prevUrl) { %><a href="<%= column.prevUrl %>">← Trang trước</a><% } else { %><span aria-disabled="true">← Trang trước</span><% } %>
+              <% if (column.nextUrl) { %><a href="<%= column.nextUrl %>">Trang sau →</a><% } else { %><span aria-disabled="true">Trang sau →</span><% } %>
+            </div>
+          <% } %>
+        </nav>
+      </section>
+    <% }) %>
+  </div>
+  <p class="text-xs leading-relaxed text-slate-500">Cập nhật lúc <%= board.updatedAtLabel %>. Nhấn “Làm mới” để lấy dữ liệu mới nhất. Một đơn có thể xuất hiện ở nhiều cột nếu cùng thỏa điều kiện.</p>
+</section>
