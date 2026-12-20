@@ -35,7 +35,7 @@
 .kanban-cards { display: flex; min-height: 300px; max-height: 68vh; flex-direction: column; gap: 12px; overflow-y: auto; padding: 12px; }
 .kanban-card { flex-shrink: 0; padding: 16px; border: 1px solid #e2e8f0; border-radius: 14px; background: white; box-shadow: 0 2px 4px #0f172a05; overflow-wrap: anywhere; }
 .kanban-badge { display: inline-block; padding: 3px 7px; border-radius: 6px; background: #f1f5f9; color: #475569; font-size: 10px; font-weight: 700; }
-.kanban-badge--important { color: #92400e; background: #fef3c7; }
+.kanban-badge--important { color: #9f1239; background: #ffe4e6; }
 .kanban-badge--overdue { color: #9f1239; background: #ffe4e6; }
 .kanban-dates { display: grid; gap: 6px; margin: 14px 0; font-size: 11px; }
 .kanban-dates > div { display: flex; gap: 8px; justify-content: space-between; }
