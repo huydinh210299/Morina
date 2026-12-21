@@ -138,9 +138,11 @@ const getIndexData = async (query = {}) => {
   const rentCountByProductId = new Map(
     rentCounts.map((item) => [item._id.toString(), item.count])
   );
+  const schedules = await getRentalSchedulesByProduct(products, new Date());
   const productsWithRentCount = products.map((product) => ({
     ...product,
     displayImageUrl: getCachedImageUrl(product.imageUrl),
+    rentSchedule: schedules.get(String(product._id)) || [],
     rentCount: product.rentCount ?? rentCountByProductId.get(product._id.toString()) ?? 0
   }));
 

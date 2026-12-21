@@ -14,6 +14,7 @@
       </div>
       <div class="flex flex-wrap gap-3">
         <a href="/orders/<%= order._id %>/edit" class="rounded-full bg-amber-100 px-5 py-3 font-semibold text-amber-800">Chỉnh sửa</a>
+        <% if (modalMode) { %><a href="/orders/<%= order._id %>" class="rounded-full bg-brand-100 px-5 py-3 font-semibold text-brand-700">Xem chi tiết đơn</a><% } %>
         <% if (!modalMode) { %><a href="/orders" class="rounded-full bg-slate-100 px-5 py-3 font-semibold text-slate-700">Quay lại</a><% } %>
       </div>
     </div>
@@ -41,6 +42,7 @@
       </div>
     </div>
 
+    <% if (!modalMode) { %>
     <div class="mt-6 rounded-3xl border border-slate-200 bg-slate-50 p-5">
       <p class="text-sm font-semibold uppercase tracking-[0.25em] text-slate-500">Thao tác đơn hàng</p>
       <div class="mt-4 flex flex-wrap gap-3">
@@ -62,6 +64,7 @@
       </div>
     </div>
 
+    <% } %>
     <section class="mt-6 space-y-4" data-order-images>
       <h2 class="text-xl font-black text-slate-900">Ảnh đơn hàng</h2>
       <% if (order.images?.length) { %>
@@ -103,6 +106,7 @@
     <% } %>
   </div>
 
+  <% if (!modalMode) { %>
   <dialog data-pickup-modal data-original-start="<%= formatDateTimeLocal(order.generalStartTime) %>" data-original-end="<%= formatDateTimeLocal(order.generalEndTime) %>" class="w-full max-w-lg rounded-3xl border-0 bg-transparent p-0 backdrop:bg-slate-950/70">
     <form action="/orders/<%= order._id %>/status<%= modalMode ? '?from=dashboard' : '' %>" method="POST" data-pickup-form class="rounded-3xl bg-white p-6 shadow-2xl">
       <input type="hidden" name="action" value="pickup" />
@@ -125,10 +129,21 @@
       </div>
     </form>
   </dialog>
+  <% } %>
 
   <div class="grid gap-6 lg:grid-cols-2">
     <div class="rounded-[2rem] bg-white p-8 shadow-xl shadow-slate-200/60">
       <h2 class="text-2xl font-black text-slate-900">Sản phẩm</h2>
+      <% if (typeof productImages !== "undefined" && productImages.length) { %>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <% productImages.forEach((image) => { %>
+            <button type="button" data-order-image-preview data-image-src="<%= image.url %>" data-image-alt="Sản phẩm <%= image.code %>" aria-label="Xem ảnh sản phẩm <%= image.code %>" class="rounded-2xl border border-slate-200 p-2 hover:bg-slate-50">
+              <img src="<%= image.url %>" alt="Sản phẩm <%= image.code %>" loading="lazy" referrerpolicy="no-referrer" class="h-32 w-28 rounded-xl object-cover" />
+              <span class="mt-2 block text-sm font-semibold text-slate-700"><%= image.code %></span>
+            </button>
+          <% }) %>
+        </div>
+      <% } %>
       <div class="mt-5 space-y-4">
         <% if (order.products.length === 0) { %><p class="text-slate-500">Không có dữ liệu sản phẩm.</p><% } %>
         <% order.products.forEach((item) => { %>

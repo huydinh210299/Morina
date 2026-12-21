@@ -105,6 +105,7 @@
                     data-product-size="<%= product.size || "" %>"
                     data-product-image-url="<%= product.displayImageUrl || product.imageUrl %>"
                     data-product-detail-url="/products/<%= product._id %>"
+                    data-product-schedule-template="product-schedule-<%= product._id %>"
                     aria-label="Xem ảnh lớn của sản phẩm <%= product.code %>"
                   >
                     <img src="<%= product.displayImageUrl || product.imageUrl %>" alt="Hình ảnh sản phẩm <%= product.code %>" class="h-20 w-20 rounded-2xl object-cover ring-1 ring-slate-200" loading="lazy" referrerpolicy="no-referrer" />
@@ -143,6 +144,12 @@
     </div>
   </div>
 
+  <% products.forEach((product) => { %>
+    <template id="product-schedule-<%= product._id %>">
+      <%- include("../../partials/product-preview-schedule", { rentSchedule: product.rentSchedule || [] }) %>
+    </template>
+  <% }) %>
+
   <div
     class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4"
     data-product-image-modal
@@ -165,17 +172,18 @@
         </button>
       </div>
 
-      <div class="flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-slate-100 p-4">
+      <div class="min-h-0 flex-1 overflow-y-auto bg-slate-100 p-4">
         <img
           src=""
           alt=""
-          class="max-h-[calc(92vh-12rem)] w-auto max-w-full rounded-2xl object-contain shadow-lg shadow-slate-300/40"
+          class="mx-auto max-h-[calc(92vh-12rem)] w-auto max-w-full rounded-2xl object-contain shadow-lg shadow-slate-300/40"
           data-product-image-modal-img
           referrerpolicy="no-referrer"
         />
         <div class="hidden px-6 py-20 text-center text-sm font-semibold text-slate-400" data-product-image-modal-empty>
           Chưa có ảnh
         </div>
+        <div data-product-image-modal-schedule class="mt-4" hidden></div>
       </div>
 
       <div class="flex shrink-0 justify-end gap-3 border-t border-slate-100 px-5 py-4">

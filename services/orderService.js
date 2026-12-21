@@ -4,6 +4,7 @@ const Accessory = require("../models/Accessory");
 const User = require("../models/User");
 const customerService = require("./customerService");
 const orderImages = require("./orderImageService");
+const { getCachedImageUrl } = require("../utils/imageProxy");
 const { parseOrderPayload } = require("../utils/requestParsers");
 const {
   orderSchema,
@@ -632,6 +633,10 @@ const getShowData = async (id) => {
   return {
     title: `Đơn hàng ${order._id}`,
     order,
+    productImages: order.products.filter((item) => item.product?.imageUrl).map((item) => ({
+      code: item.product.code,
+      url: getCachedImageUrl(item.product.imageUrl)
+    })),
     availableProducts,
     availableAccessories
   };

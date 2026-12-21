@@ -1,0 +1,18 @@
+<% if (rentSchedule.length) { %>
+  <section class="rounded-2xl bg-white p-4" aria-label="Lịch thuê sản phẩm">
+    <h3 class="text-lg font-bold text-slate-900">Lịch thuê</h3>
+    <ul class="mt-3 space-y-3">
+      <% rentSchedule.forEach((item) => { %>
+        <li class="rounded-2xl border border-slate-200 p-3 text-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <a href="/orders/<%= item.orderId %>" class="font-bold text-brand-700 hover:underline">Đơn #<%= item.orderCode %></a>
+            <span class="rounded-full px-2 py-1 text-xs font-semibold <%= item.isOverdue ? 'bg-rose-100 text-rose-800' : item.isCurrent ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' %>"><%= item.isOverdue ? "Quá hạn trả" : item.isCurrent ? "Đang trong lịch thuê" : "Sắp bắt đầu" %></span>
+          </div>
+          <p class="mt-2 break-words font-semibold text-slate-900"><%= item.customerName %> · <%= item.phone %></p>
+          <p class="mt-2 text-slate-600">Từ: <%= formatDateTime(item.startTime) %></p>
+          <p class="mt-1 text-slate-600">Đến: <%= formatDateTime(item.endTime) %></p>
+        </li>
+      <% }) %>
+    </ul>
+  </section>
+<% } %>

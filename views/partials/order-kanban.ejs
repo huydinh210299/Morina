@@ -54,7 +54,7 @@
                 </ul>
               <% } %>
               <% if (order.note) { %><p class="kanban-note"><%= order.note %></p><% } %>
-              <a href="/orders/<%= order._id %>" class="kanban-detail" data-kanban-order-link aria-label="Xem chi tiết đơn của <%= order.customerName %>">Xem chi tiết <span aria-hidden="true">↗</span></a>
+              <a href="/orders/<%= order._id %>" class="kanban-detail" data-kanban-order-link aria-label="Xem đơn hàng của <%= order.customerName %>">Xem đơn hàng <span aria-hidden="true">↗</span></a>
             </article>
           <% }) %>
         </div>

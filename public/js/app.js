@@ -260,6 +260,13 @@ const openProductImageModal = (trigger) => {
   const categoryCode = trigger.dataset.productCategory || "";
   const productSize = trigger.dataset.productSize || "";
   const detailUrl = trigger.dataset.productDetailUrl || "#";
+  const scheduleContainer = productImageModal.querySelector("[data-product-image-modal-schedule]");
+  if (scheduleContainer) {
+    const scheduleTemplate = document.getElementById(trigger.dataset.productScheduleTemplate || "");
+    scheduleContainer.innerHTML = scheduleTemplate?.innerHTML || "";
+    scheduleContainer.hidden = !scheduleContainer.textContent.trim();
+    scheduleContainer.parentElement.scrollTop = 0;
+  }
 
   if (productImageModalCode) {
     productImageModalCode.textContent = productCode;
