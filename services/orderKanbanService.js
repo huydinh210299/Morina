@@ -33,7 +33,7 @@ const getKanbanData = async (query = {}, now = new Date()) => {
     const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
     const page = Math.min(parsePage(query[`${definition.key}Page`]), totalPages);
     const orders = await Order.find(definition.filter)
-      .select("customerName phone generalStartTime generalEndTime products accessories alreadyPickup returned returnDeposit important bookship note")
+      .select("customerName phone generalStartTime generalEndTime products accessories payments orderAmount surcharge deposit alreadyPickup returned returnDeposit important bookship note")
       .populate("products.product", "code size")
       .populate("accessories.accessory", "code name")
       .sort({ [definition.dateField]: 1, _id: 1 })
@@ -44,22 +44,34 @@ const getKanbanData = async (query = {}, now = new Date()) => {
     return {
       key: definition.key, title: definition.title, description: definition.description, tone: definition.tone,
       pagination: { page, totalItems, totalPages },
-      orders: orders.map((order) => ({
-        ...order,
-        startLabel: formatBoardDateTime(order.generalStartTime),
-        endLabel: formatBoardDateTime(order.generalEndTime),
-        statusLabel: order.returned ? "Đã trả hàng" : order.alreadyPickup ? "Đã nhận hàng" : "Chưa nhận hàng",
-        isOverdue: !order.returned && new Date(order.generalEndTime) < now,
-        items: [
-          ...(order.products || []).map((line) => ({
-            label: [line.product?.code || "Sản phẩm đã xóa", line.product?.size].filter(Boolean).join(" · "),
-            amount: line.amount || 1
-          })),
-          ...(order.accessories || []).map((line) => ({
-            label: line.accessory?.name || line.accessory?.code || "Phụ kiện đã xóa", amount: line.amount || 1
-          }))
-        ]
-      }))
+      orders: orders.map((order) => {
+        const totalPaid = (order.payments || []).reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+        const paymentDifference = totalPaid - Number(order.orderAmount || 0) - Number(order.surcharge || 0) - Number(order.deposit || 0);
+        const isOverdue = !order.returned && new Date(order.generalEndTime) < now;
+        const cardTone = definition.key === "due"
+          ? (isOverdue ? "red" : "green")
+          : ["today", "tomorrow"].includes(definition.key)
+            ? (order.alreadyPickup ? "green" : "yellow")
+            : "";
+        return {
+          ...order,
+          paymentDifference,
+          cardTone,
+          startLabel: formatBoardDateTime(order.generalStartTime),
+          endLabel: formatBoardDateTime(order.generalEndTime),
+          statusLabel: order.returned ? "Đã trả hàng" : order.alreadyPickup ? "Đã nhận hàng" : "Chưa nhận hàng",
+          isOverdue,
+          items: [
+            ...(order.products || []).map((line) => ({
+              label: [line.product?.code || "Sản phẩm đã xóa", line.product?.size].filter(Boolean).join(" · "),
+              amount: line.amount || 1
+            })),
+            ...(order.accessories || []).map((line) => ({
+              label: line.accessory?.name || line.accessory?.code || "Phụ kiện đã xóa", amount: line.amount || 1
+            }))
+          ]
+        };
+      })
     };
   }));
 

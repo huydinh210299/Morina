@@ -47,13 +47,13 @@
         <button type="button" data-pickup-open <%= order.alreadyPickup ? "disabled" : "" %> class="rounded-full bg-sky-100 px-5 py-3 font-semibold text-sky-800 transition hover:bg-sky-200 disabled:cursor-not-allowed disabled:opacity-60">
           <%= order.alreadyPickup ? "Đã nhận hàng" : "Xác nhận nhận hàng" %>
         </button>
-        <form action="/orders/<%= order._id %>/status" method="POST">
+        <form action="/orders/<%= order._id %>/status<%= modalMode ? '?from=dashboard' : '' %>" method="POST">
           <input type="hidden" name="action" value="return" />
           <button type="submit" <%= order.returned ? "disabled" : "" %> class="rounded-full bg-emerald-100 px-5 py-3 font-semibold text-emerald-800 transition hover:bg-emerald-200 disabled:cursor-not-allowed disabled:opacity-60">
             <%= order.returned ? "Đã trả hàng" : "Xác nhận trả hàng" %>
           </button>
         </form>
-        <form action="/orders/<%= order._id %>/status" method="POST">
+        <form action="/orders/<%= order._id %>/status<%= modalMode ? '?from=dashboard' : '' %>" method="POST">
           <input type="hidden" name="action" value="refund" />
           <button type="submit" <%= order.returnDeposit ? "disabled" : "" %> class="rounded-full bg-amber-100 px-5 py-3 font-semibold text-amber-800 transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-60">
             <%= order.returnDeposit ? "Đã hoàn tiền" : "Hoàn tiền cọc" %>
@@ -69,17 +69,17 @@
       <% } else { %>
         <p class="text-sm text-slate-600">Chưa có ảnh cho đơn hàng này.</p>
       <% } %>
-      <form action="/orders/<%= order._id %>/images" method="POST" enctype="multipart/form-data" class="space-y-3 rounded-3xl border border-slate-200 bg-slate-50 p-5">
+      <form action="/orders/<%= order._id %>/images<%= modalMode ? '?from=dashboard' : '' %>" method="POST" enctype="multipart/form-data" class="space-y-3 rounded-3xl border border-slate-200 bg-slate-50 p-5">
         <p class="font-semibold text-slate-800">Thêm ảnh cho đơn hàng</p>
         <p class="text-sm text-slate-600">Ảnh được giảm dung lượng trước khi gửi. Có thể tải lên tối đa 4 ảnh mỗi lần.</p>
         <div class="flex flex-wrap gap-3">
-          <label class="cursor-pointer rounded-full bg-brand-50 px-4 py-2 font-semibold text-brand-700 focus-within:ring-2">
+          <label class="relative overflow-hidden cursor-pointer rounded-full bg-brand-50 px-4 py-2 font-semibold text-brand-700 focus-within:ring-2">
             Chọn ảnh
-            <input type="file" name="orderImages" accept="image/jpeg,image/png,image/webp" multiple data-image-picker class="sr-only" />
+            <input type="file" name="orderImages" accept="image/jpeg,image/png,image/webp" multiple data-image-picker class="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
           </label>
-          <label class="cursor-pointer rounded-full bg-brand-50 px-4 py-2 font-semibold text-brand-700 focus-within:ring-2">
+          <label class="relative overflow-hidden cursor-pointer rounded-full bg-brand-50 px-4 py-2 font-semibold text-brand-700 focus-within:ring-2">
             Chụp ảnh
-            <input type="file" name="orderImages" accept="image/*" capture="environment" data-image-picker class="sr-only" />
+            <input type="file" name="orderImages" accept="image/*" capture="environment" data-image-picker class="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
           </label>
         </div>
         <input type="file" name="orderImages" multiple hidden disabled data-image-files />
@@ -104,7 +104,7 @@
   </div>
 
   <dialog data-pickup-modal data-original-start="<%= formatDateTimeLocal(order.generalStartTime) %>" data-original-end="<%= formatDateTimeLocal(order.generalEndTime) %>" class="w-full max-w-lg rounded-3xl border-0 bg-transparent p-0 backdrop:bg-slate-950/70">
-    <form action="/orders/<%= order._id %>/status" method="POST" data-pickup-form class="rounded-3xl bg-white p-6 shadow-2xl">
+    <form action="/orders/<%= order._id %>/status<%= modalMode ? '?from=dashboard' : '' %>" method="POST" data-pickup-form class="rounded-3xl bg-white p-6 shadow-2xl">
       <input type="hidden" name="action" value="pickup" />
       <h2 class="text-2xl font-black text-slate-900">Xác nhận nhận hàng</h2>
       <p class="mt-2 text-sm text-slate-600">Kiểm tra và cập nhật lịch thuê trước khi xác nhận.</p>
@@ -172,4 +172,3 @@
     <% } %>
   </div>
 </section>
-<script src="/js/order-images.js?v=20261218-2" defer></script>

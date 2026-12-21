@@ -87,13 +87,14 @@ const showImage = async (req, res) => {
 };
 
 const addImages = async (req, res) => {
+  const redirectTo = req.query.from === "dashboard" ? "/dashboard" : `/orders/${req.params.id}`;
   try {
     await orderService.addOrderImages({ id: req.params.id, files: req.files });
     req.session.success = "Đã thêm ảnh vào đơn hàng.";
   } catch (error) {
     req.session.error = req.files?.length ? `${error.message} Vui lòng chọn lại ảnh để tải lên.` : error.message;
   }
-  res.redirect(`/orders/${req.params.id}`);
+  res.redirect(redirectTo);
 };
 
 const addPayment = async (req, res) => {
@@ -178,6 +179,7 @@ const updateRentalDates = async (req, res) => {
 };
 
 const updateStatus = async (req, res) => {
+  const redirectTo = req.query.from === "dashboard" ? "/dashboard" : `/orders/${req.params.id}`;
   try {
     const result = await orderService.updateOrderStatus({
       id: req.params.id,
@@ -185,13 +187,13 @@ const updateStatus = async (req, res) => {
       user: req.user
     });
     req.session.success = result.successMessage;
-    res.redirect(result.redirectTo);
+    res.redirect(redirectTo);
   } catch (error) {
     if (![400, 409].includes(error.statusCode)) {
       throw error;
     }
     req.session.error = error.message;
-    res.redirect(`/orders/${req.params.id}`);
+    res.redirect(redirectTo);
   }
 };
 

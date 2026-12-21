@@ -34,6 +34,10 @@
 .kanban-count { display: inline-flex; min-width: 28px; height: 28px; padding: 0 8px; align-items: center; justify-content: center; border-radius: 9px; background: #ffffffb3; font-size: 13px; font-weight: 800; }
 .kanban-cards { display: flex; min-height: 300px; max-height: 68vh; flex-direction: column; gap: 12px; overflow-y: auto; padding: 12px; }
 .kanban-card { flex-shrink: 0; padding: 16px; border: 1px solid #e2e8f0; border-radius: 14px; background: white; box-shadow: 0 2px 4px #0f172a05; overflow-wrap: anywhere; }
+.kanban-card--green { border-color: #86efac; background: #f0fdf4; }
+.kanban-card--yellow { border-color: #fcd34d; background: #fffbeb; }
+.kanban-card--red { border-color: #fda4af; background: #fff1f2; }
+.kanban-finances { background: #ffffffb8; }
 .kanban-badge { display: inline-block; padding: 3px 7px; border-radius: 6px; background: #f1f5f9; color: #475569; font-size: 10px; font-weight: 700; }
 .kanban-badge--important { color: #9f1239; background: #ffe4e6; }
 .kanban-badge--overdue { color: #9f1239; background: #ffe4e6; }
@@ -50,6 +54,14 @@
 .kanban-pagination { padding: 12px 16px; border-top: 1px solid #dce3ed; color: #64748b; font-size: 11px; }
 .kanban-pagination a { display: inline-flex; min-height: 36px; align-items: center; color: #1737a4; font-weight: 700; }
 .kanban-pagination [aria-disabled] { color: #94a3b8; }
+
+.kanban-order-modal[open] {
+  width: min(96vw, 80rem);
+  max-height: 92vh;
+  max-height: 92svh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 
 @media (max-width: 639px) {
   .kanban-board { grid-template-columns: repeat(4, minmax(280px, 85vw)); }

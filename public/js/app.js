@@ -733,6 +733,7 @@ document.addEventListener("click", (event) => {
       .then((html) => {
         const parsed = new DOMParser().parseFromString(html, "text/html");
         content.innerHTML = parsed.body.innerHTML;
+        window.initializeOrderImages(content);
       })
       .catch((error) => {
         content.innerHTML = `<p class="rounded-2xl bg-white p-6 text-rose-700" role="alert">${escapeHtml(error.message)}</p>`;

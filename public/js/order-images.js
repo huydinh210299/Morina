@@ -1,5 +1,7 @@
-(() => {
-  const section = document.querySelector("[data-order-images]");
+window.initializeOrderImages = (root = document) => {
+  const section = root.querySelector("[data-order-images]");
+  if (!section || section.dataset.imagesInitialized === "true") return;
+  section.dataset.imagesInitialized = "true";
   const input = section.querySelector("[data-image-files]");
   const previews = section.querySelector("[data-image-previews]");
   const error = section.querySelector("[data-image-error]");
@@ -82,7 +84,7 @@
       isCompressing = true;
       status.textContent = "Đang giảm dung lượng ảnh…";
       section.querySelectorAll("[data-image-picker]").forEach((input) => { input.disabled = true; });
-      const form = section.closest("form");
+      const form = section.querySelector("form");
       form?.querySelectorAll('[type="submit"]').forEach((button) => { button.disabled = true; });
       try {
         const compressedFiles = [];
@@ -113,4 +115,6 @@
       error.textContent = "Vui lòng chọn ít nhất một ảnh.";
     }
   });
-})();
+};
+
+window.initializeOrderImages(document);
