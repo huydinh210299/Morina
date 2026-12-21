@@ -539,7 +539,7 @@ const createOrder = async ({ body, user, files }) => {
 
   return {
     successMessage: "Tạo đơn hàng thành công.",
-    redirectTo: "/orders"
+    redirectTo: "/dashboard"
   };
 };
 
@@ -598,7 +598,7 @@ const updateOrder = async ({ id, body, user, files }) => {
 
   return {
     successMessage: "Cập nhật đơn hàng thành công.",
-    redirectTo: "/orders"
+    redirectTo: "/dashboard"
   };
 };
 

@@ -75,13 +75,12 @@ const addOrderAccessoryModal = document.querySelector("[data-add-order-accessory
 const addOrderAccessoryForm = document.querySelector("[data-add-order-accessory-form]");
 const addOrderAccessoriesContainer = document.getElementById("add-order-accessories-container");
 const addOrderAccessoryRowTemplate = document.getElementById("add-order-accessory-row-template");
-const pickupModal = document.querySelector("[data-pickup-modal]");
-const pickupForm = pickupModal?.querySelector("[data-pickup-form]");
-const pickupStartInput = pickupForm?.querySelector('input[name="generalStartTime"]');
-const pickupEndInput = pickupForm?.querySelector('input[name="generalEndTime"]');
-const pickupError = pickupForm?.querySelector("[data-pickup-error]");
-
 const openPickupModal = () => {
+  const pickupModal = document.querySelector("[data-pickup-modal]");
+  const pickupForm = pickupModal?.querySelector("[data-pickup-form]");
+  const pickupStartInput = pickupForm?.querySelector('input[name="generalStartTime"]');
+  const pickupEndInput = pickupForm?.querySelector('input[name="generalEndTime"]');
+  const pickupError = pickupForm?.querySelector("[data-pickup-error]");
   if (!pickupModal || pickupModal.open) {
     return;
   }
@@ -96,7 +95,12 @@ const openPickupModal = () => {
   pickupModal.showModal();
 };
 
-pickupForm?.addEventListener("submit", (event) => {
+document.addEventListener("submit", (event) => {
+  const pickupForm = event.target.closest("[data-pickup-form]");
+  if (!pickupForm) return;
+  const pickupStartInput = pickupForm.querySelector('input[name="generalStartTime"]');
+  const pickupEndInput = pickupForm.querySelector('input[name="generalEndTime"]');
+  const pickupError = pickupForm.querySelector("[data-pickup-error]");
   if (pickupEndInput.value >= pickupStartInput.value) {
     return;
   }
@@ -713,6 +717,34 @@ if (orderForm) {
 }
 
 document.addEventListener("click", (event) => {
+  const kanbanOrderLink = event.target.closest("[data-kanban-order-link]");
+  if (kanbanOrderLink) {
+    event.preventDefault();
+    const modal = document.querySelector("[data-kanban-order-modal]");
+    const content = modal?.querySelector("[data-kanban-order-content]");
+    if (!modal || !content) return;
+    content.innerHTML = '<p class="rounded-2xl bg-white p-6 text-slate-600">Đang tải chi tiết đơn hàng…</p>';
+    modal.showModal();
+    fetch(`${kanbanOrderLink.href}?modal=1`, { headers: { "X-Requested-With": "XMLHttpRequest" } })
+      .then((response) => {
+        if (!response.ok) throw new Error("Không thể tải chi tiết đơn hàng.");
+        return response.text();
+      })
+      .then((html) => {
+        const parsed = new DOMParser().parseFromString(html, "text/html");
+        content.innerHTML = parsed.body.innerHTML;
+      })
+      .catch((error) => {
+        content.innerHTML = `<p class="rounded-2xl bg-white p-6 text-rose-700" role="alert">${escapeHtml(error.message)}</p>`;
+      });
+    return;
+  }
+
+  if (event.target.closest("[data-kanban-order-close]") || event.target.matches("[data-kanban-order-modal]")) {
+    document.querySelector("[data-kanban-order-modal]")?.close();
+    return;
+  }
+
   const orderImagePreview = event.target.closest("[data-order-image-preview]");
   if (orderImagePreview) {
     const modal = document.querySelector("[data-order-image-modal]");
@@ -772,8 +804,8 @@ document.addEventListener("click", (event) => {
     return;
   }
 
-  if (event.target.closest("[data-pickup-close]") || event.target === pickupModal) {
-    pickupModal.close();
+  if (event.target.closest("[data-pickup-close]") || event.target.matches("[data-pickup-modal]")) {
+    document.querySelector("[data-pickup-modal]")?.close();
     return;
   }
 

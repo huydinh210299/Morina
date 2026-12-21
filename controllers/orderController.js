@@ -77,7 +77,8 @@ const remove = async (req, res) => {
 };
 
 const renderShow = async (req, res) => {
-  res.render("pages/orders/view", await orderService.getShowData(req.params.id));
+  const viewData = await orderService.getShowData(req.params.id);
+  res.render("pages/orders/view", { ...viewData, modalMode: req.query.modal === "1", layout: req.query.modal === "1" ? false : undefined });
 };
 
 const showImage = async (req, res) => {

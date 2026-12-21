@@ -19,12 +19,12 @@ const getKanbanData = async (query = {}, now = new Date()) => {
       filter: { generalStartTime: { $gte: tomorrow, $lt: dayAfterTomorrow } }, dateField: "generalStartTime"
     },
     {
-      key: "due", title: "Cần trả hôm nay", description: "Hẹn trả hôm nay, chưa trả hàng", tone: "amber",
-      filter: { generalEndTime: { $gte: today, $lt: tomorrow }, returned: false }, dateField: "generalEndTime"
+      key: "due", title: "Cần trả hàng", description: "Hẹn trả hôm nay hoặc đã quá hạn, chưa trả hàng", tone: "amber",
+      filter: { generalEndTime: { $lt: tomorrow }, returned: false }, dateField: "generalEndTime"
     },
     {
-      key: "overdue", title: "Quá hạn chưa trả", description: "Đã qua giờ hẹn trả", tone: "rose",
-      filter: { generalEndTime: { $lt: now }, returned: false }, dateField: "generalEndTime"
+      key: "returnedNotRefunded", title: "Đã trả hàng, chưa hoàn tiền", description: "Đã trả hàng nhưng chưa hoàn cọc", tone: "amber",
+      filter: { returned: true, returnDeposit: false }, dateField: "generalEndTime"
     }
   ];
 
@@ -33,7 +33,7 @@ const getKanbanData = async (query = {}, now = new Date()) => {
     const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
     const page = Math.min(parsePage(query[`${definition.key}Page`]), totalPages);
     const orders = await Order.find(definition.filter)
-      .select("customerName phone generalStartTime generalEndTime products accessories alreadyPickup returned important bookship note")
+      .select("customerName phone generalStartTime generalEndTime products accessories alreadyPickup returned returnDeposit important bookship note")
       .populate("products.product", "code size")
       .populate("accessories.accessory", "code name")
       .sort({ [definition.dateField]: 1, _id: 1 })

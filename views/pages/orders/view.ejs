@@ -14,7 +14,7 @@
       </div>
       <div class="flex flex-wrap gap-3">
         <a href="/orders/<%= order._id %>/edit" class="rounded-full bg-amber-100 px-5 py-3 font-semibold text-amber-800">Chỉnh sửa</a>
-        <a href="/orders" class="rounded-full bg-slate-100 px-5 py-3 font-semibold text-slate-700">Quay lại</a>
+        <% if (!modalMode) { %><a href="/orders" class="rounded-full bg-slate-100 px-5 py-3 font-semibold text-slate-700">Quay lại</a><% } %>
       </div>
     </div>
 

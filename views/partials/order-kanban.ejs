@@ -29,11 +29,12 @@
             <article class="kanban-card">
               <div class="mb-3 flex flex-wrap gap-1.5">
                 <span class="kanban-badge"><%= order.statusLabel %></span>
+                <% if (order.returned && !order.returnDeposit) { %><span class="kanban-badge kanban-badge--overdue">Chưa hoàn tiền</span><% } %>
                 <% if (order.important) { %><span class="kanban-badge kanban-badge--important">Quan trọng</span><% } %>
                 <% if (order.bookship) { %><span class="kanban-badge">Giao hàng</span><% } %>
                 <% if (order.isOverdue) { %><span class="kanban-badge kanban-badge--overdue">Quá hạn</span><% } %>
               </div>
-              <h4 class="font-bold text-slate-900"><a class="hover:text-brand-700 hover:underline" href="/orders/<%= order._id %>"><%= order.customerName %></a></h4>
+              <h4 class="font-bold text-slate-900"><a class="hover:text-brand-700 hover:underline" href="/orders/<%= order._id %>" data-kanban-order-link><%= order.customerName %></a></h4>
               <p class="mt-1 text-sm text-slate-600"><%= order.phone %></p>
               <dl class="kanban-dates">
                 <div><dt>Nhận</dt><dd><%= order.startLabel %></dd></div>
@@ -47,7 +48,7 @@
                 </ul>
               <% } %>
               <% if (order.note) { %><p class="kanban-note"><%= order.note %></p><% } %>
-              <a href="/orders/<%= order._id %>" class="kanban-detail" aria-label="Xem chi tiết đơn của <%= order.customerName %>">Xem chi tiết <span aria-hidden="true">↗</span></a>
+              <a href="/orders/<%= order._id %>" class="kanban-detail" data-kanban-order-link aria-label="Xem chi tiết đơn của <%= order.customerName %>">Xem chi tiết <span aria-hidden="true">↗</span></a>
             </article>
           <% }) %>
         </div>
@@ -65,4 +66,10 @@
     <% }) %>
   </div>
   <p class="text-xs leading-relaxed text-slate-500">Cập nhật lúc <%= board.updatedAtLabel %>. Nhấn “Làm mới” để lấy dữ liệu mới nhất. Một đơn có thể xuất hiện ở nhiều cột nếu cùng thỏa điều kiện.</p>
+  <dialog data-kanban-order-modal class="kanban-order-modal w-[min(96vw,80rem)] max-w-none rounded-3xl border-0 bg-slate-100 p-0 shadow-2xl backdrop:bg-slate-950/70">
+    <div class="sticky top-0 z-10 flex justify-end border-b border-slate-200 bg-white p-3">
+      <button type="button" data-kanban-order-close class="rounded-full bg-slate-100 px-5 py-2 font-semibold text-slate-700 hover:bg-slate-200">Đóng</button>
+    </div>
+    <div data-kanban-order-content class="max-h-[82vh] overflow-y-auto p-4 sm:p-6" aria-live="polite"></div>
+  </dialog>
 </section>
