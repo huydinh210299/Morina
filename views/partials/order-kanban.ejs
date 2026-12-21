@@ -7,8 +7,6 @@
       </a>
     </div>
     <div class="flex flex-wrap gap-2">
-      <a href="/dashboard#kanban-heading" class="rounded-full border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700">Làm mới</a>
-      <a href="/orders" class="rounded-full border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700">Danh sách đơn</a>
       <a href="/orders/new" class="rounded-full bg-brand-500 px-4 py-3 text-sm font-semibold text-white hover:bg-brand-700">+ Tạo đơn hàng</a>
     </div>
   </header>
@@ -73,7 +71,7 @@
       </section>
     <% }) %>
   </div>
-  <p class="text-xs leading-relaxed text-slate-500">Cập nhật lúc <%= board.updatedAtLabel %>. Nhấn “Làm mới” để lấy dữ liệu mới nhất. Một đơn có thể xuất hiện ở nhiều cột nếu cùng thỏa điều kiện.</p>
+  <p class="text-xs leading-relaxed text-slate-500">Cập nhật lúc <%= board.updatedAtLabel %>. Tải lại trang để lấy dữ liệu mới nhất. Một đơn có thể xuất hiện ở nhiều cột nếu cùng thỏa điều kiện.</p>
   <dialog data-kanban-order-modal class="kanban-order-modal w-[min(96vw,80rem)] max-w-none rounded-3xl border-0 bg-slate-100 p-0 shadow-2xl backdrop:bg-slate-950/70">
     <div class="sticky top-0 z-10 flex justify-end border-b border-slate-200 bg-white p-3">
       <button type="button" data-kanban-order-close class="rounded-full bg-slate-100 px-5 py-2 font-semibold text-slate-700 hover:bg-slate-200">Đóng</button>
