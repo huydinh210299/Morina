@@ -84,7 +84,6 @@
         <tr>
           <th class="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.25em] text-slate-500">Hình ảnh</th>
           <th class="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.25em] text-slate-500">Mã</th>
-          <th class="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.25em] text-slate-500">Danh mục</th>
           <th class="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.25em] text-slate-500">Giá</th>
           <th class="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.25em] text-slate-500">Số lần thuê</th>
           <th class="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.25em] text-slate-500">Chi tiết</th>
@@ -117,7 +116,6 @@
               <td class="px-6 py-4 font-semibold text-slate-900">
                 <a href="/products/<%= product._id %>" class="transition hover:text-brand-700"><%= product.code %></a>
               </td>
-              <td class="px-6 py-4 text-slate-600"><%= product.category?.code || "-" %></td>
               <td class="px-6 py-4 text-slate-600">Cả ngày: <%= formatCurrency(product.fullDayPrice) %><br />6 giờ: <%= formatCurrency(product.sixHPrice) %></td>
               <td class="px-6 py-4 font-semibold text-slate-900"><%= product.rentCount || 0 %></td>
               <td class="px-6 py-4 text-slate-600">Kích cỡ: <%= product.size || "-" %><br />Ghi chú: <%= product.note || "-" %></td>
