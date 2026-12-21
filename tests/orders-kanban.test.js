@@ -108,6 +108,37 @@ test("board renders empty states, escaped customer content and missing catalog r
   assert.match(html, /href="\/orders\/sample"/);
 });
 
+test("dashboard renders active sale events in a dialog with an accessible launcher", async () => {
+  const html = await ejs.renderFile(path.join(__dirname, "../views/pages/dashboard/index.ejs"), {
+    board: null, createdTodayOrders: 0,
+    activeSaleEvents: [{ title: "<Ưu đãi>", description: "Giảm giá\n<script>alert(1)</script>" }]
+  });
+  assert.match(html, /data-sale-event-open[^>]*aria-controls="sale-event-dialog"/);
+  assert.match(html, /<dialog id="sale-event-dialog"[^>]*aria-labelledby="sale-event-title"/);
+  assert.match(html, /1 sự kiện đang hoạt động/);
+  assert.match(html, /&lt;Ưu đãi&gt;/);
+  assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.doesNotMatch(html, /<script>alert\(1\)<\/script>/);
+});
+
+test("sale event dialog shows an empty state when no events are active", async () => {
+  const html = await ejs.renderFile(path.join(__dirname, "../views/pages/dashboard/index.ejs"), {
+    board: null, createdTodayOrders: 0, activeSaleEvents: []
+  });
+  assert.match(html, /data-sale-event-open/);
+  assert.match(html, /Hiện chưa có sự kiện sale nào đang hoạt động\./);
+  assert.doesNotMatch(html, /class="sale-event-count"/);
+});
+
+test("dashboard shows today's order count beside the kanban heading", async () => {
+  const html = await ejs.renderFile(path.join(__dirname, "../views/pages/dashboard/index.ejs"), {
+    board: { columns: [], updatedAtLabel: "hôm nay" }, createdTodayOrders: 3, activeSaleEvents: []
+  });
+  assert.match(html, /id="kanban-heading"[^>]*>Xem nhanh đơn hàng<\/h2>\s*<a href="\/orders\?createdTodayOrders=on"/);
+  assert.match(html, /Đơn tạo hôm nay<\/span><strong[^>]*>3<\/strong>/);
+  assert.doesNotMatch(html, /text-5xl/);
+});
+
 test("dashboard loads board for staff and admin, keeping guest orders hidden", async (t) => {
   mockOrders(t, []);
   t.mock.method(SaleEvent, "find", () => ({ select() { return this; }, async sort() { return []; } }));

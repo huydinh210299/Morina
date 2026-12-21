@@ -717,6 +717,17 @@ if (orderForm) {
 }
 
 document.addEventListener("click", (event) => {
+  if (event.target.closest("[data-sale-event-open]")) {
+    const dialog = document.getElementById("sale-event-dialog");
+    if (dialog && !dialog.open) dialog.showModal();
+    return;
+  }
+
+  if (event.target.closest("[data-sale-event-close]") || event.target.matches("#sale-event-dialog")) {
+    document.getElementById("sale-event-dialog")?.close();
+    return;
+  }
+
   const kanbanOrderLink = event.target.closest("[data-kanban-order-link]");
   if (kanbanOrderLink) {
     event.preventDefault();
