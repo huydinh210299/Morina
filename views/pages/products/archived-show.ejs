@@ -1,0 +1,43 @@
+<section class="space-y-6">
+  <%- include("../../partials/product-management-tabs", { activeProductManagementTab: "archived" }) %>
+  <div class="rounded-[2rem] bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-8">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <p class="text-sm font-semibold text-slate-500">Chi tiết sản phẩm lưu trữ</p>
+        <h1 class="mt-2 text-3xl font-black text-slate-900"><%= product.code %></h1>
+      </div>
+      <a href="/products/archived" class="rounded-full bg-slate-100 px-5 py-3 font-semibold text-slate-700">Quay lại</a>
+    </div>
+    <div class="mt-6 grid gap-6 md:grid-cols-2">
+      <div>
+        <% if (displayImageUrl || product.imageUrl) { %>
+          <img src="<%= displayImageUrl || product.imageUrl %>" alt="Hình ảnh sản phẩm <%= product.code %>" class="max-h-96 w-full rounded-3xl bg-slate-50 object-contain" referrerpolicy="no-referrer" />
+        <% } else { %>
+          <div class="rounded-3xl bg-slate-100 p-10 text-center text-slate-500">Chưa có ảnh</div>
+        <% } %>
+      </div>
+      <dl class="grid gap-4 sm:grid-cols-2">
+        <div class="rounded-2xl bg-slate-50 p-4">
+          <dt class="text-sm text-slate-500">Danh mục</dt>
+          <dd class="mt-1 font-semibold text-slate-900"><%= product.category?.code || "-" %></dd>
+        </div>
+        <div class="rounded-2xl bg-slate-50 p-4">
+          <dt class="text-sm text-slate-500">Kích cỡ</dt>
+          <dd class="mt-1 font-semibold text-slate-900"><%= product.size || "-" %></dd>
+        </div>
+        <div class="rounded-2xl bg-slate-50 p-4">
+          <dt class="text-sm text-slate-500">Giá cả ngày</dt>
+          <dd class="mt-1 font-semibold text-slate-900"><%= formatCurrency(product.fullDayPrice) %></dd>
+        </div>
+        <div class="rounded-2xl bg-slate-50 p-4">
+          <dt class="text-sm text-slate-500">Giá 6 giờ</dt>
+          <dd class="mt-1 font-semibold text-slate-900"><%= formatCurrency(product.sixHPrice) %></dd>
+        </div>
+        <div class="rounded-2xl bg-slate-50 p-4 sm:col-span-2">
+          <dt class="text-sm text-slate-500">Ghi chú</dt>
+          <dd class="mt-1 text-slate-900"><%= product.note || "Không có ghi chú." %></dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>

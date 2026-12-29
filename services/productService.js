@@ -30,7 +30,7 @@ const findProductOrFail = async (id) => {
   return product;
 };
 
-const getIndexData = async (query = {}) => {
+const getIndexData = async (query = {}, { archived = false } = {}) => {
   const requestedPage = Math.max(parseInt(query.page, 10) || 1, 1);
   const filters = {
     category: normalizeFilterValue(query.category),
@@ -39,13 +39,14 @@ const getIndexData = async (query = {}) => {
     rentSort: ["asc", "desc"].includes(query.rentSort) ? query.rentSort : ""
   };
   const conditions = {
-    isDeleted: false
+    isDeleted: archived
   };
 
   if (filters.category) {
     if (!mongoose.Types.ObjectId.isValid(filters.category)) {
       return {
-        title: "Sản phẩm",
+        title: archived ? "Sản phẩm lưu trữ" : "Sản phẩm",
+        archived,
         products: [],
         categories: await getCategories(),
         sizes: PRODUCT_SIZES,
@@ -138,7 +139,7 @@ const getIndexData = async (query = {}) => {
   const rentCountByProductId = new Map(
     rentCounts.map((item) => [item._id.toString(), item.count])
   );
-  const schedules = await getRentalSchedulesByProduct(products, new Date());
+  const schedules = archived ? new Map() : await getRentalSchedulesByProduct(products, new Date());
   const productsWithRentCount = products.map((product) => ({
     ...product,
     displayImageUrl: getCachedImageUrl(product.imageUrl),
@@ -147,7 +148,8 @@ const getIndexData = async (query = {}) => {
   }));
 
   return {
-    title: "Sản phẩm",
+    title: archived ? "Sản phẩm lưu trữ" : "Sản phẩm",
+    archived,
     products: productsWithRentCount,
     categories,
     sizes: PRODUCT_SIZES,
@@ -163,6 +165,20 @@ const getIndexData = async (query = {}) => {
       nextPage: currentPage + 1
     }
   };
+};
+
+const getArchivedIndexData = (query = {}) => getIndexData(query, { archived: true });
+
+const getArchivedShowData = async (id) => {
+  const product = mongoose.Types.ObjectId.isValid(id)
+    ? await Product.findOne({ _id: id, isDeleted: true }).populate("category").lean()
+    : null;
+  if (!product) {
+    const error = new Error("Không tìm thấy sản phẩm lưu trữ.");
+    error.statusCode = 404;
+    throw error;
+  }
+  return { title: `Sản phẩm lưu trữ ${product.code}`, product, displayImageUrl: getCachedImageUrl(product.imageUrl) };
 };
 
 const getRentalSchedulesByProduct = async (products, now) => {
@@ -453,6 +469,8 @@ const archiveProduct = async ({ id, user }) => {
 
 module.exports = {
   getIndexData,
+  getArchivedIndexData,
+  getArchivedShowData,
   getImageIndexData,
   getRentalImageIndexData,
   getCreateData,

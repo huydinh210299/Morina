@@ -1,6 +1,7 @@
 <section class="min-w-0 space-y-6">
-  <%- include("../../partials/product-management-tabs", { activeProductManagementTab: "products" }) %>
+  <%- include("../../partials/product-management-tabs", { activeProductManagementTab: archived ? "archived" : "products" }) %>
   <%
+    const listPath = archived ? "/products/archived" : "/products";
     const buildPageUrl = (page) => {
       const params = new URLSearchParams();
       if (filters.category) params.set("category", filters.category);
@@ -8,25 +9,26 @@
       if (filters.size) params.set("size", filters.size);
       if (filters.rentSort) params.set("rentSort", filters.rentSort);
       params.set("page", String(page));
-      return `/products?${params.toString()}`;
+      return `${listPath}?${params.toString()}`;
     };
 
   %>
 
   <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-3xl font-black text-slate-900">Sản phẩm</h1>
-      <p class="mt-1 text-slate-500">Theo dõi đồ cho thuê, giá và kích cỡ.</p>
+      <h1 class="text-3xl font-black text-slate-900"><%= archived ? "Sản phẩm lưu trữ" : "Sản phẩm" %></h1>
+      <p class="mt-1 text-slate-500"><%= archived ? "Xem các sản phẩm đã được lưu trữ." : "Theo dõi đồ cho thuê, giá và kích cỡ." %></p>
     </div>
-    <% if (currentUser.role === "admin") { %>
+    <% if (!archived && currentUser.role === "admin") { %>
       <a href="/products/new" class="inline-flex rounded-full bg-brand-500 px-5 py-3 font-semibold text-white transition hover:bg-brand-700">Thêm sản phẩm</a>
     <% } %>
   </div>
 
-  <form method="GET" action="/products" class="grid gap-4 rounded-3xl bg-white p-6 shadow-lg shadow-slate-200/60 md:grid-cols-2 md:items-end xl:grid-cols-5">
-    <label class="block">
-      <span class="mb-2 block text-sm font-semibold text-slate-700">Danh mục</span>
-      <select name="category" class="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100">
+  <form method="GET" action="<%= listPath %>" class="grid gap-4 rounded-3xl bg-white p-6 shadow-lg shadow-slate-200/60 md:grid-cols-2 md:items-end xl:grid-cols-5">
+    <div class="block">
+      <label for="image-category-filter" class="mb-2 block text-sm font-semibold text-slate-700">Danh mục</label>
+      <input type="search" placeholder="Tìm kiếm danh mục" aria-label="Tìm kiếm danh mục" aria-controls="image-category-filter" data-image-category-search class="mb-2 w-full rounded-2xl border border-slate-200 px-4 py-2 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100" />
+      <select id="image-category-filter" name="category" class="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100">
         <option value="">Tất cả danh mục</option>
         <% categories.forEach((category) => { %>
           <option
@@ -38,7 +40,7 @@
           </option>
         <% }) %>
       </select>
-    </label>
+    </div>
 
     <label class="block">
       <span class="mb-2 block text-sm font-semibold text-slate-700">Kích cỡ</span>
@@ -72,7 +74,7 @@
 
     <div class="flex gap-3">
       <button type="submit" class="inline-flex rounded-full bg-slate-900 px-5 py-3 font-semibold text-white transition hover:bg-slate-700">Lọc</button>
-      <a href="/products" class="inline-flex rounded-full bg-slate-100 px-5 py-3 font-semibold text-slate-700 transition hover:bg-slate-200">Đặt lại</a>
+      <a href="<%= listPath %>" class="inline-flex rounded-full bg-slate-100 px-5 py-3 font-semibold text-slate-700 transition hover:bg-slate-200">Đặt lại</a>
     </div>
   </form>
 
@@ -96,6 +98,11 @@
             <tr>
               <td class="px-6 py-4">
                 <% if (product.displayImageUrl || product.imageUrl) { %>
+                  <% if (archived) { %>
+                    <a href="/products/archived/<%= product._id %>">
+                      <img src="<%= product.displayImageUrl || product.imageUrl %>" alt="Hình ảnh sản phẩm <%= product.code %>" class="h-20 w-20 rounded-2xl object-cover ring-1 ring-slate-200" loading="lazy" referrerpolicy="no-referrer" />
+                    </a>
+                  <% } else { %>
                   <button
                     type="button"
                     class="block rounded-2xl transition hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-brand-100"
@@ -110,25 +117,28 @@
                   >
                     <img src="<%= product.displayImageUrl || product.imageUrl %>" alt="Hình ảnh sản phẩm <%= product.code %>" class="h-20 w-20 rounded-2xl object-cover ring-1 ring-slate-200" loading="lazy" referrerpolicy="no-referrer" />
                   </button>
+                  <% } %>
                 <% } else { %>
                   <div class="flex h-20 w-20 items-center justify-center rounded-2xl bg-slate-100 px-3 text-center text-xs font-semibold text-slate-500">Chưa có ảnh</div>
                 <% } %>
               </td>
               <td class="px-6 py-4 font-semibold text-slate-900">
-                <a href="/products/<%= product._id %>" class="transition hover:text-brand-700"><%= product.code %></a>
+                <a href="<%= listPath %>/<%= product._id %>" class="transition hover:text-brand-700"><%= product.code %></a>
               </td>
               <td class="px-6 py-4 text-slate-600">Cả ngày: <%= formatCurrency(product.fullDayPrice) %><br />6 giờ: <%= formatCurrency(product.sixHPrice) %></td>
               <td class="px-6 py-4 font-semibold text-slate-900"><%= product.rentCount || 0 %></td>
               <td class="px-6 py-4 text-slate-600">Kích cỡ: <%= product.size || "-" %><br />Ghi chú: <%= product.note || "-" %></td>
               <td class="px-6 py-4">
                 <div class="flex justify-end gap-2">
-                  <a href="/products/<%= product._id %>" class="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700">Xem</a>
+                  <a href="<%= listPath %>/<%= product._id %>" class="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700">Xem</a>
+                  <% if (!archived) { %>
                   <a href="/products/<%= product._id %>/schedule" class="rounded-full bg-brand-100 px-4 py-2 text-sm font-semibold text-brand-800">Lịch thuê</a>
                   <% if (currentUser.role === "admin") { %>
                     <a href="/products/<%= product._id %>/edit" class="rounded-full bg-amber-100 px-4 py-2 text-sm font-semibold text-amber-800">Sửa</a>
                     <form action="/products/<%= product._id %>?_method=DELETE" method="POST" onsubmit="return confirm('Lưu trữ sản phẩm này?');">
                       <button type="submit" class="rounded-full bg-rose-100 px-4 py-2 text-sm font-semibold text-rose-800">Lưu trữ</button>
                     </form>
+                  <% } %>
                   <% } %>
                 </div>
               </td>
@@ -207,3 +217,4 @@
 
   <%- include("../../partials/pagination", { pageData: pagination, pageUrl: buildPageUrl, itemLabel: "sản phẩm", allowJump: true }) %>
 </section>
+<script src="/js/product-image-filters.js?v=20261105-1" defer></script>

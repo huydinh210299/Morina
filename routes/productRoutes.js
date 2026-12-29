@@ -9,6 +9,8 @@ const router = express.Router();
 
 router.use(requireAuth, allowRoles(USER_ROLES.ADMIN, USER_ROLES.STAFF));
 router.get("/", productController.renderIndex);
+router.get("/archived", productController.renderArchived);
+router.get("/archived/:id", productController.renderArchivedShow);
 router.get("/images", productController.renderImages);
 router.get("/rental-images", productController.renderRentalImages);
 router.get("/new", allowRoles(USER_ROLES.ADMIN), productController.renderCreate);

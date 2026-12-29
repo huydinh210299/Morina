@@ -5,6 +5,14 @@ const renderIndex = async (req, res) => {
   res.render("pages/products/index", await productService.getIndexData(req.query));
 };
 
+const renderArchived = async (req, res) => {
+  res.render("pages/products/index", await productService.getArchivedIndexData(req.query));
+};
+
+const renderArchivedShow = async (req, res) => {
+  res.render("pages/products/archived-show", await productService.getArchivedShowData(req.params.id));
+};
+
 const renderImages = async (req, res) => {
   res.render("pages/products/images", await productService.getImageIndexData(req.query));
 };
@@ -56,6 +64,8 @@ const remove = async (req, res) => {
 
 module.exports = wrapControllerHandlers({
   renderIndex,
+  renderArchived,
+  renderArchivedShow,
   renderImages,
   renderRentalImages,
   renderCreate,
