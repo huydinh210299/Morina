@@ -39,7 +39,9 @@
               <p class="mt-1 text-sm text-slate-600"><%= order.phone %></p>
               <div class="kanban-finances mt-3 space-y-1 rounded-xl px-3 py-2.5 text-xs leading-5">
                 <p class="text-slate-700">Tổng tiền đơn: <strong class="text-slate-900"><%= formatCurrency(order.orderAmount) %></strong></p>
+                <p class="text-slate-600">Phụ thu: <strong><%= formatCurrency(order.surcharge) %></strong></p>
                 <p class="text-slate-600">Tiền cọc: <strong><%= formatCurrency(order.deposit) %></strong></p>
+                <p class="text-slate-600">Đã thanh toán: <strong><%= formatCurrency(order.totalPaid) %></strong></p>
                 <p class="<%= order.paymentDifference > 0 ? 'text-emerald-700' : 'text-rose-700' %>"><%= order.paymentDifference > 0 ? 'Thanh toán thừa' : 'Còn cần thanh toán' %>: <strong><%= formatCurrency(Math.abs(order.paymentDifference)) %></strong></p>
               </div>
               <dl class="kanban-dates">

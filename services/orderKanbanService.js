@@ -55,6 +55,7 @@ const getKanbanData = async (query = {}, now = new Date()) => {
             : "";
         return {
           ...order,
+          totalPaid,
           paymentDifference,
           cardTone,
           startLabel: formatBoardDateTime(order.generalStartTime),
