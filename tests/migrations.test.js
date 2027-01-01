@@ -23,7 +23,7 @@ const loadRunner = (migrations) => {
   return { ...module.exports, calls };
 };
 
-const migrationNames = ["./remove-uuid-ids", "./add-payment-date", "./add-user-active", "./backfill-customers", "./add-customer-feedback", "./archive-sx17"];
+const migrationNames = ["./remove-uuid-ids", "./add-payment-date", "./add-user-active", "./backfill-customers", "./add-customer-feedback", "./archive-sx17", "./merge-hg-accessories"];
 
 test("SX17 migration archives only the matching active product", async () => {
   const { up } = require("../scripts/archive-sx17");
@@ -35,6 +35,39 @@ test("SX17 migration archives only the matching active product", async () => {
   assert.deepEqual(operation.filter, { code: "SX17", isDeleted: { $ne: true } });
   assert.equal(operation.update.$set.isDeleted, true);
   assert.equal(operation.update.$set.updatedBy, "system");
+});
+
+test("HG migration merges stock, keeps the HG20 image, and relinks orders", async () => {
+  const records = {
+    HG20: { _id: "hg20", amount: 2, imageUrl: "hg20-image" },
+    HG10: { _id: "hg10", amount: 3, imageUrl: "hg10-image" }
+  };
+  const accessoryUpdates = [];
+  const orderUpdates = [];
+  const { up } = require("../scripts/merge-hg-accessories");
+
+  await up({
+    collection(name) {
+      if (name === "accessories") {
+        return {
+          async findOne(filter) { return records[filter.code] || null; },
+          async updateOne(filter, update) { accessoryUpdates.push({ filter, update }); },
+          async updateMany(filter, update) { accessoryUpdates.push({ filter, update }); }
+        };
+      }
+      return {
+        async updateMany(filter, update, options) { orderUpdates.push({ filter, update, options }); }
+      };
+    }
+  });
+
+  assert.equal(accessoryUpdates[0].update.$set.code, "HG");
+  assert.equal(accessoryUpdates[0].update.$set.price, 15000);
+  assert.equal(accessoryUpdates[0].update.$set.amount, 5);
+  assert.equal(accessoryUpdates[0].update.$set.imageUrl, "hg20-image");
+  assert.deepEqual(orderUpdates[0].filter, { "accessories.accessory": { $in: ["hg10"] } });
+  assert.equal(orderUpdates[0].update.$set["accessories.$[line].accessory"], "hg20");
+  assert.equal(accessoryUpdates[1].update.$set.isDeleted, true);
 });
 
 test("importing migrations does not connect, disconnect, or execute anything", () => {

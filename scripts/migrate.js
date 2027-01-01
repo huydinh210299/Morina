@@ -8,7 +8,8 @@ const migrations = [
   require("./add-user-active"),
   require("./backfill-customers"),
   require("./add-customer-feedback"),
-  require("./archive-sx17")
+  require("./archive-sx17"),
+  require("./merge-hg-accessories")
 ];
 const HISTORY_COLLECTION = "migration_history";
 
