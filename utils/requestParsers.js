@@ -134,7 +134,7 @@ const parseOrderPayload = (body) => {
   });
 
   return {
-    phone: body.phone,
+    phone: typeof body.phone === "string" ? body.phone.replace(/\s+/g, "") : body.phone,
     customerName: body.customerName,
     surcharge: body.surcharge,
     deposit: body.deposit,

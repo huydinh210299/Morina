@@ -46,7 +46,9 @@ const getAccessoryImageUrl = (imageUrl) => {
     const fileId = url.searchParams.get("id") || url.pathname.match(/\/d\/([^/]+)/)?.[1];
 
     if (isGoogleDrive && fileId) {
-      return `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
+      const version = url.searchParams.get("v") || "";
+      const versionQuery = /^[A-Za-z0-9_-]{1,64}$/.test(version) ? `&v=${version}` : "";
+      return `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000${versionQuery}`;
     }
   } catch {
     return imageUrl;

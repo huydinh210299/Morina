@@ -71,18 +71,35 @@ test("order creation records a customer only after validation and saving succeed
   const created = t.mock.method(Order, "create", async () => ({ _id: customerId }));
   const recorded = t.mock.method(customerService, "recordOrder", async () => {});
   const req = { user: { _id: customerId, role: "admin" }, body: {
-    customerName: customer.name, phone: customer.phone, surcharge: 0, deposit: 0,
+    customerName: customer.name, phone: " \u00A0090 123\t4567\n ", surcharge: 0, deposit: 0,
     generalStartTime: "2026-10-23", generalEndTime: "2026-10-24"
   } };
   await orderService.createOrder(req);
   assert.equal(created.mock.callCount(), 1);
+  assert.equal(created.mock.calls[0].arguments[0].phone, customer.phone);
   assert.equal(recorded.mock.callCount(), 1);
   assert.equal(recorded.mock.calls[0].arguments[0].phone, customer.phone);
-  await assert.rejects(orderService.createOrder({ ...req, body: { ...req.body, phone: "" } }));
+  await assert.rejects(orderService.createOrder({ ...req, body: { ...req.body, phone: " \t " } }));
   assert.equal(recorded.mock.callCount(), 1);
   t.mock.method(Order, "create", async () => { throw new Error("save failed"); });
   await assert.rejects(orderService.createOrder(req), /save failed/);
   assert.equal(recorded.mock.callCount(), 1);
+});
+
+test("order updates remove pasted phone whitespace before saving", async (t) => {
+  const existing = { _id: customerId, createdAt: new Date("2026-10-23"), images: [] };
+  t.mock.method(Order, "findById", async () => existing);
+  const updated = t.mock.method(Order, "findByIdAndUpdate", async () => existing);
+  await orderService.updateOrder({
+    id: customerId,
+    user: { _id: customerId, role: "admin" },
+    body: {
+      customerName: customer.name, phone: "\t 090 987 6543 \u00A0", surcharge: 0, deposit: 0,
+      generalStartTime: "2026-10-23", generalEndTime: "2026-10-24"
+    }
+  });
+  assert.equal(updated.mock.callCount(), 1);
+  assert.equal(updated.mock.calls[0].arguments[1].$set.phone, "0909876543");
 });
 
 test("failed customer tracking removes the just-created order", async (t) => {
